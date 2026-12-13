@@ -431,41 +431,79 @@ function Social({ s, i }) {
   )
 }
 
-export function Contact() {
+// Desktop: the panel grows into place over a turning 3D globe.
+function Globe({ progress }) {
+  const tilt = useTransform(progress, [0, 1], [50, 18])
+  return (
+    <div className="globe" aria-hidden="true">
+      <motion.div className="globe__tilt" style={{ rotateX: tilt }}>
+        <div className="globe__spin">
+          {Array.from({ length: 9 }, (_, i) => <i key={`m${i}`} className="globe__ring" style={{ '--a': `${i * 20}deg` }} />)}
+          {[-60, -30, 0, 30, 60].map((lat) => <b key={`l${lat}`} className="globe__lat" style={{ '--lat': lat }} />)}
+        </div>
+      </motion.div>
+    </div>
+  )
+}
+
+// Phones & tablets: the same globe as one flat drawing. A dozen 3D layers spinning
+// under a section that also rescales on every scroll tick is what made this area
+// flicker on mobile GPUs, so here nothing behind the content moves.
+function FlatGlobe() {
+  return (
+    <svg className="globe globe--flat" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="99" />
+      {[86, 64, 34].map((rx) => <ellipse key={rx} cx="100" cy="100" rx={rx} ry="99" />)}
+      <path d="M100 1v198" />
+      {[[34, 74], [66, 94], [100, 99], [134, 94], [166, 74]].map(([y, rx]) => (
+        <ellipse key={y} className="globe__dash" cx="100" cy={y} rx={rx} ry={rx * 0.16} />
+      ))}
+    </svg>
+  )
+}
+
+function ContactBody() {
+  return (
+    <div className="container">
+      <div className="contact__top">
+        <span className="shead__index">08</span>
+        <span>Contact</span>
+      </div>
+      <h2 className="contact__title">
+        <SplitWords text="Have an idea?" />
+        <SplitWords text="Let's make it *real*." delay={0.15} />
+      </h2>
+      <div className="contact__cta">
+        <Btn href={links.email} variant="accent" size="lg" icon="mail" cursor="Write">Say hello</Btn>
+        <p>Open to freelance builds and interesting collaborations. I usually reply within a day.</p>
+      </div>
+      <div className="socials">
+        {socials.map((s, i) => <Social key={s.label + s.hint} s={s} i={i} />)}
+      </div>
+    </div>
+  )
+}
+
+function ContactDesktop() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
   const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1])
   const radius = useTransform(scrollYProgress, [0, 1], [80, 0])
-  const globeTilt = useTransform(scrollYProgress, [0, 1], [50, 18])
-
   return (
     <motion.section id="contact" className="contact" ref={ref} style={{ scale, borderTopLeftRadius: radius, borderTopRightRadius: radius }}>
-      <div className="globe" aria-hidden="true">
-        <motion.div className="globe__tilt" style={{ rotateX: globeTilt }}>
-          <div className="globe__spin">
-            {Array.from({ length: 9 }, (_, i) => <i key={`m${i}`} className="globe__ring" style={{ '--a': `${i * 20}deg` }} />)}
-            {[-60, -30, 0, 30, 60].map((lat) => <b key={`l${lat}`} className="globe__lat" style={{ '--lat': lat }} />)}
-          </div>
-        </motion.div>
-      </div>
-      <div className="container">
-        <div className="contact__top">
-          <span className="shead__index">08</span>
-          <span>Contact</span>
-        </div>
-        <h2 className="contact__title">
-          <SplitWords text="Have an idea?" />
-          <SplitWords text="Let's make it *real*." delay={0.15} />
-        </h2>
-        <div className="contact__cta">
-          <Btn href={links.email} variant="accent" size="lg" icon="mail" cursor="Write">Say hello</Btn>
-          <p>Open to freelance builds and interesting collaborations. I usually reply within a day.</p>
-        </div>
-        <div className="socials">
-          {socials.map((s, i) => <Social key={s.label + s.hint} s={s} i={i} />)}
-        </div>
-      </div>
+      <Globe progress={scrollYProgress} />
+      <ContactBody />
     </motion.section>
+  )
+}
+
+export function Contact({ bp }) {
+  if (bp === 'desktop') return <ContactDesktop />
+  return (
+    <section id="contact" className="contact contact--flat">
+      <FlatGlobe />
+      <ContactBody />
+    </section>
   )
 }
 
@@ -711,7 +749,7 @@ export function Footer() {
           </div>
           <div className="fcol fcol--wide">
             <h4>Currently</h4>
-            <p>{profile.role} at {profile.company}. Open to freelance builds.</p>
+            <p>{profile.role} at {profile.company}.</p>
             <a href="#contact" className="fcol__mail" onClick={(e) => { e.preventDefault(); openLink(links.email) }} data-cursor="Write">
               Say hello <Icon name="arrow" size={16} />
             </a>

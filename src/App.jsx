@@ -69,7 +69,7 @@ export default function App() {
         <Toolkit bp={bp} />
         <Earlier bp={bp} key={`earlier-${bp}`} />
         <Learning />
-        <Contact />
+        <Contact bp={bp} key={`contact-${bp}`} />
         <Footer />
       </main>
       <div className="grain" aria-hidden="true" />

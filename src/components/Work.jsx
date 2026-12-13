@@ -1,6 +1,7 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion'
 import { Btn, SectionHead } from './UI'
+import { Icon } from './Icons'
 import { mocks } from './Mocks'
 import { projects } from '../data'
 
@@ -38,60 +39,126 @@ function Info({ p, i }) {
   )
 }
 
-/* Desktop: cards pin and stack on top of each other as you scroll. */
-function StackCard({ p, i, total, progress }) {
-  const Mock = mocks[p.id]
-  const step = 1 / total
-  const start = i * step
-  const scale = useTransform(progress, [start, 1], [1, 1 - (total - i - 1) * 0.045])
-  const dim = useTransform(progress, [start, Math.min(1, start + step)], [0, i === total - 1 ? 0 : 0.45])
-  // Local 0 → 1 progress while this card arrives and is then covered.
-  const local = useTransform(progress, [start - step, start + step], [0, 1])
-  // Arrives tipped forward, settles flat, then leans back as the next card covers it.
-  const rotateX = useTransform(progress, [start - step, start, 1], [14, 0, i === total - 1 ? 0 : -9])
-
+// Names that light up as their product arrives; also buttons to jump to it.
+function RailNav({ idx, go }) {
+  const last = projects.length - 1
   return (
-    <div className="stack__slot" style={{ top: `calc(var(--stack-top) + ${i * 22}px)` }}>
-      <motion.article className={`pcard pcard--${p.id}`} style={{ scale, rotateX, transformPerspective: 1600 }}>
-        <Info p={p} i={i} />
-        <div className="pcard__visual"><Mock p={local} /></div>
-        <motion.span className="pcard__dim" style={{ opacity: dim }} />
-      </motion.article>
+    <div className="railnav">
+      <button type="button" className="railnav__arrow railnav__arrow--prev" onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Previous product">
+        <Icon name="arrow" size={18} />
+      </button>
+      <div className="railnav__tabs">
+        {projects.map((p, i) => (
+          <button key={p.id} type="button" className={i === idx ? 'on' : ''} aria-current={i === idx ? 'true' : undefined} onClick={() => go(i)}>
+            <small>{String(i + 1).padStart(2, '0')}</small><span>{p.name}</span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className="railnav__arrow" onClick={() => go(idx + 1)} disabled={idx === last} aria-label="Next product">
+        <Icon name="arrow" size={18} />
+      </button>
     </div>
   )
 }
 
-function Stacked() {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  return (
-    <div className="stack" ref={ref}>
-      {projects.map((p, i) => (
-        <StackCard key={p.id} p={p} i={i} total={projects.length} progress={scrollYProgress} />
-      ))}
-    </div>
-  )
-}
-
-/* Tablet & phone: one card after another, each unfolding out of the page
-   (scrubbed by scroll) while the browser preview inside it drifts. */
-function FlowCard({ p, i }) {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const rotateX = useTransform(scrollYProgress, [0, 0.32], [32, 0])
-  const scale = useTransform(scrollYProgress, [0, 0.32], [0.84, 1])
-  const y = useTransform(scrollYProgress, [0, 0.32], [70, 0])
-  const opacity = useTransform(scrollYProgress, [0, 0.16], [0.2, 1])
+/* Desktop: the section pins and scrolling down slides the products sideways. */
+function RailCard({ p, i, total, progress }) {
   const Mock = mocks[p.id]
+  const step = 1 / (total - 1)
+  const at = i * step
+  const local = useTransform(progress, [at - step, at + step], [0, 1])
+  const scale = useTransform(progress, [at - step, at, at + step], [0.93, 1, 0.93])
   return (
-    <motion.article
-      ref={ref}
-      className={`pcard pcard--flow pcard--${p.id}`}
-      style={{ rotateX, scale, y, opacity, transformPerspective: 1000, originY: 0 }}
-    >
-      <div className="pcard__visual"><Mock p={scrollYProgress} /></div>
+    <motion.article className={`pcard pcard--rail pcard--${p.id}`} style={{ scale }}>
       <Info p={p} i={i} />
+      <div className="pcard__visual"><Mock p={local} /></div>
     </motion.article>
+  )
+}
+
+function Rail() {
+  const section = useRef(null)
+  const track = useRef(null)
+  const view = useRef(null)
+  const [dist, setDist] = useState(0)
+  const [idx, setIdx] = useState(0)
+
+  useLayoutEffect(() => {
+    const measure = () => setDist(Math.max(0, track.current.scrollWidth - view.current.clientWidth))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(track.current)
+    ro.observe(view.current)
+    return () => ro.disconnect()
+  }, [])
+
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, [0, 1], [0, -dist])
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next = Math.round(v * (projects.length - 1))
+    setIdx((cur) => (cur === next ? cur : next))
+  })
+
+  const go = useCallback((i) => {
+    const n = Math.min(projects.length - 1, Math.max(0, i))
+    const top = section.current.getBoundingClientRect().top + window.scrollY + (n / (projects.length - 1)) * dist
+    if (window.__lenis) window.__lenis.scrollTo(top, { duration: 1.1 })
+    else window.scrollTo({ top, behavior: 'smooth' })
+  }, [dist])
+
+  // Tabbing to a link on a card that is off screen brings that card into view.
+  const onFocus = (e) => {
+    const i = [...track.current.children].findIndex((c) => c.contains(e.target))
+    if (i >= 0 && i !== idx && e.target.matches(':focus-visible')) go(i)
+  }
+
+  return (
+    <div className="rail" ref={section} style={{ height: `calc(100vh + ${dist}px)` }}>
+      <div className="rail__sticky" ref={view}>
+        <motion.div className="rail__track" ref={track} style={{ x }} onFocus={onFocus}>
+          {projects.map((p, i) => <RailCard key={p.id} p={p} i={i} total={projects.length} progress={scrollYProgress} />)}
+        </motion.div>
+        <div className="container"><RailNav idx={idx} go={go} /></div>
+      </div>
+    </div>
+  )
+}
+
+/* Tablet & phone: the same row, moved by the browser's own swipe scrolling. */
+function SwipeCard({ p, i, scroller }) {
+  const ref = useRef(null)
+  const { scrollXProgress } = useScroll({ container: scroller, target: ref, axis: 'x', offset: ['start end', 'end start'] })
+  const Mock = mocks[p.id]
+  return (
+    <div className="swipe__slot" ref={ref}>
+      <article className={`pcard pcard--flow pcard--${p.id}`}>
+        <div className="pcard__visual"><Mock p={scrollXProgress} /></div>
+        <Info p={p} i={i} />
+      </article>
+    </div>
+  )
+}
+
+function Swipe() {
+  const scroller = useRef(null)
+  const { scrollXProgress } = useScroll({ container: scroller })
+  const [idx, setIdx] = useState(0)
+  useMotionValueEvent(scrollXProgress, 'change', (v) => {
+    const next = Math.round(v * (projects.length - 1))
+    setIdx((cur) => (cur === next ? cur : next))
+  })
+  const go = (i) => {
+    const el = scroller.current
+    const n = Math.min(projects.length - 1, Math.max(0, i))
+    el.scrollTo({ left: (n / (projects.length - 1)) * (el.scrollWidth - el.clientWidth), behavior: 'smooth' })
+  }
+  return (
+    <>
+      <div className="swipe" ref={scroller}>
+        {projects.map((p, i) => <SwipeCard key={p.id} p={p} i={i} scroller={scroller} />)}
+      </div>
+      <div className="container"><RailNav idx={idx} go={go} /></div>
+    </>
   )
 }
 
@@ -110,14 +177,8 @@ export default function Work({ bp }) {
             </p>
           }
         />
-        {bp === 'desktop' ? (
-          <Stacked />
-        ) : (
-          <div className="flow">
-            {projects.map((p, i) => <FlowCard key={p.id} p={p} i={i} />)}
-          </div>
-        )}
       </div>
+      {bp === 'desktop' ? <Rail /> : <Swipe />}
     </section>
   )
 }

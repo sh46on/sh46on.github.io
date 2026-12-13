@@ -12,10 +12,10 @@ React + Vite + Framer Motion + three.js, with Lenis smooth scrolling.
 
 - `src/data.js` — every piece of copy: profile, projects, experience, skills, certificates, social links.
 - `src/components/HeroScene.jsx` — the hero's three.js "core": a noise-displaced shader orb inside a wireframe shell, two gyro rings with scanner arcs, and dust. Lazy-loaded; pauses off-screen.
-- `src/components/Build.jsx` — "How I build": an isometric CSS-3D stack (data → API → interface → ship) assembled by scroll.
+- `src/components/Build.jsx` — "How I build": three records travel from database rows to live sites (data → API → interface → ship). Scroll picks the step; CSS transitions do the moving.
 - `src/components/Work.jsx` + `Mocks.jsx` — the three product cards. Each card is drawn in that product's own design system (colours, fonts, buttons and a live-style preview taken from dealsbykeqa.com, dqdgaming.com and lovelandholidays.com).
 - `src/components/` — the other sections (Hero, About, Gallery, Sections) and site chrome (header, mobile dock, boot-log loader, cursor).
-- `src/styles.css` — "Redline" colour tokens for light and dark mode at the top: red on white in light mode and red on black in dark mode, with true-grey neutrals (`--accent` is the red fill, `--accent-text` the readable red text, `--accent-ink` the white text on red, `--accent-2` a lighter red). Type is Geist and Geist Mono. Below that come the per-section styles and the large (≥1680px), tablet (<1024px) and mobile (<640px) layouts. To change the signal colour, edit `--accent`, `--accent-text` and `--accent-2` (the `rgba(255, 40, 65, …)` glows follow the same red), plus `HOT`/`GLOW` in `HeroScene.jsx` and the step colours in `Build.jsx`.
+- `src/styles.css` — "Redline" colour tokens for light and dark mode at the top: red on white in light mode and red on black in dark mode, with true-grey neutrals (`--accent` is the red fill, `--accent-text` the readable red text, `--accent-ink` the white text on red, `--accent-2` a lighter red). Type is Geist and Geist Mono. Below that come the per-section styles and the large (≥1680px), tablet (<1024px) and mobile (<640px) layouts. To change the signal colour, edit `--accent`, `--accent-text` and `--accent-2` (the `rgba(255, 40, 65, …)` glows follow the same red), plus `HOT`/`GLOW` in `HeroScene.jsx` and the card gradients (`.rec__art`, `.flow__phone`) in the "How I build" styles.
 - `public/img/` — web-optimised photos. `public/favicon.svg` — the SV monogram.
 
 ## Deploy (Netlify)

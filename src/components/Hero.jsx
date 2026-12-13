@@ -1,11 +1,10 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
-  motion, useAnimationFrame, useInView, useMotionValue, useScroll, useSpring, useTransform, useVelocity,
+  motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity,
 } from 'framer-motion'
-import { Btn, ease, Scramble, Typer } from './UI'
+import { Btn, ease, easeInOut, Scramble, Typer } from './UI'
 import { Icon, Monogram } from './Icons'
 import { marquee, profile } from '../data'
-import { srcSet } from '../img'
 import { scrollToId } from '../hooks'
 
 // three.js is only fetched once the page is up, in its own chunk.
@@ -66,33 +65,99 @@ function Uptime() {
   return <span ref={ref}>00:00:00</span>
 }
 
-const tokens = ['<React />', '{ django }', '@angular']
 const stackWords = ['react', 'angular', 'django', 'python', 'rest-apis', 'three.js']
 const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 3]
 
+// The stack, circling the portrait on a tilted ellipse. Each chip is moved with
+// one transform per frame and swaps z-index as it passes behind or in front.
+const chips = ['<React />', '{ django }', '@angular', 'python', 'SELECT *']
+// radii, as a share of the stage's width (tighter on phones so chips stay on screen)
+const radii = (w) => (w < 500 ? [0.385, 0.1] : [0.47, 0.105])
+const LEAN = (-7 * Math.PI) / 180
+
+function Orbit({ stage, progress, active, ready }) {
+  const els = useRef([])
+  const width = useRef(0)
+  const angle = useRef(0.6)
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    const el = stage.current
+    const ro = new ResizeObserver(() => { width.current = el.clientWidth })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [stage])
+
+  useAnimationFrame((_, dt) => {
+    const w = width.current
+    if (!active || !w) return
+    const p = progress.get()
+    const [rx, ry] = radii(w)
+    if (!reduce) angle.current += (Math.min(dt, 50) / 1000) * 0.28
+    els.current.forEach((el, i) => {
+      if (!el) return
+      const a = angle.current + p * 2.6 + (i / chips.length) * Math.PI * 2
+      const ex = Math.cos(a) * rx * w
+      const ey = Math.sin(a) * ry * w
+      const x = ex * Math.cos(LEAN) - ey * Math.sin(LEAN)
+      const y = ex * Math.sin(LEAN) + ey * Math.cos(LEAN) - p * 70
+      const near = (Math.sin(a) + 1) / 2
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(0.74 + near * 0.3).toFixed(3)})`
+      el.style.opacity = (0.4 + near * 0.6).toFixed(2)
+      const z = near > 0.5 ? '4' : '1'
+      if (el.style.zIndex !== z) el.style.zIndex = z
+    })
+  })
+
+  const draw = (delay) => ({
+    initial: { pathLength: 0, opacity: 0 },
+    animate: ready ? { pathLength: 1, opacity: 1 } : undefined,
+    transition: { duration: 1.6, ease, delay },
+  })
+
+  return (
+    <>
+      <svg className="orbit orbit--back" viewBox="0 0 940 210" aria-hidden="true">
+        <motion.path d="M935 105A465 100 0 0 0 5 105" {...draw(0.9)} />
+      </svg>
+      <svg className="orbit orbit--front" viewBox="0 0 940 210" aria-hidden="true">
+        <motion.path d="M5 105A465 100 0 0 0 935 105" {...draw(1.2)} />
+      </svg>
+      {chips.map((c, i) => (
+        <span key={c} ref={(el) => { els.current[i] = el }} className={`chip ${ready ? 'is-on' : ''}`} aria-hidden="true">
+          <i />{c}
+        </span>
+      ))}
+    </>
+  )
+}
+
 export default function Hero({ ready, bp }) {
   const ref = useRef(null)
+  const stageRef = useRef(null)
   const inView = useInView(ref, { margin: '0px 0px -10% 0px' })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const k = bp === 'desktop' ? 1 : bp === 'tablet' ? 0.7 : 0.45
+  const desktop = bp === 'desktop'
+  // The portrait is only revealed once its photo is decoded, so the red echo
+  // behind it never shows up on its own on a slow connection.
+  const [photo, setPhoto] = useState(false)
+  const reveal = ready && photo
 
   const yCopy = useTransform(scrollYProgress, [0, 1], [0, 120 * k])
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
   const sceneY = useTransform(scrollYProgress, [0, 1], [0, 160 * k])
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -220 * k])
-  const cardTurn = useTransform(scrollYProgress, [0, 1], [0, -18])
+  const manY = useTransform(scrollYProgress, [0, 1], [0, 70 * k])
 
-  // Card tilt: follows the mouse on desktop, sways on its own on touch screens.
+  // Depth toward the mouse: the portrait leans one way, its red echo the other.
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
   const smx = useSpring(mx, { stiffness: 70, damping: 16 })
   const smy = useSpring(my, { stiffness: 70, damping: 16 })
-  const tiltX = useTransform(smy, [-0.5, 0.5], [14, -14])
-  const tiltYBase = useTransform(smx, [-0.5, 0.5], [-18, 18])
-  const tiltY = useTransform([tiltYBase, cardTurn], ([a, b]) => a + b)
-  const sheenX = useTransform(smx, [-0.5, 0.5], ['0%', '100%'])
-  const sheenY = useTransform(smy, [-0.5, 0.5], ['0%', '100%'])
-  const desktop = bp === 'desktop'
+  const manX = useTransform(smx, [-0.5, 0.5], [14, -14])
+  const manLift = useTransform(smy, [-0.5, 0.5], [8, -8])
+  const echoX = useTransform(smx, [-0.5, 0.5], [-34, 6])
+  const echoY = useTransform(smy, [-0.5, 0.5], [-10, 14])
 
   const onMove = (e) => {
     if (!desktop || e.pointerType !== 'mouse') return
@@ -101,12 +166,6 @@ export default function Hero({ ready, bp }) {
     my.set((e.clientY - r.top) / r.height - 0.5)
   }
   const onLeave = () => { if (desktop) { mx.set(0); my.set(0) } }
-
-  useAnimationFrame((t) => {
-    if (desktop || !inView) return
-    mx.set(Math.sin(t / 2200) * 0.38)
-    my.set(Math.cos(t / 2900) * 0.3)
-  })
 
   const rise = (delay) => ({
     initial: { opacity: 0, y: 18 },
@@ -174,7 +233,7 @@ export default function Hero({ ready, bp }) {
   )
 
   const stage = (
-    <div className="hero__stage">
+    <div className="hero__stage" ref={stageRef}>
       <motion.div className="hero__scene" style={{ y: sceneY }}>
         <span className="hero__glow" aria-hidden="true" />
         {ready && (
@@ -195,46 +254,46 @@ export default function Hero({ ready, bp }) {
         <span className="hud__tr"><b>LAT 09.93°N</b><small>LON 76.26°E</small></span>
       </motion.div>
 
-      <motion.div
-        className="idcard-wrap"
-        style={{ y: cardY, transformPerspective: 1200 }}
-        initial={{ opacity: 0, rotateX: 50, scale: 0.85 }}
-        animate={ready ? { opacity: 1, rotateX: 0, scale: 1 } : undefined}
-        transition={{ duration: 1.4, ease, delay: 0.45 }}
-      >
-        <motion.div className="idcard" style={{ rotateX: tiltX, rotateY: tiltY, '--hx': sheenX, '--hy': sheenY }}>
-          <div className="idcard__body">
-            <img
-              src="/img/forest.webp"
-              srcSet={srcSet('/img/forest.webp')}
-              sizes="(max-width: 639px) 60vw, (max-width: 1023px) 40vw, 24vw"
-              decoding="async"
-              alt="Sharon K Varghese, Software Developer in Kochi"
-              fetchPriority="high"
-            />
-            <span className="idcard__scan" aria-hidden="true" />
-            <span className="idcard__sheen" aria-hidden="true" />
-            <div className="idcard__top">
-              <Monogram size={28} />
-              <span>ID · SH46ON</span>
-            </div>
-            <div className="idcard__meta">
-              <small>Software Developer</small>
-              <b>Sharon K Varghese</b>
-              <span className="idcard__row">
-                <span>KOCHI · IN</span>
-                <span className="idcard__code" aria-hidden="true">
-                  {bars.map((w, i) => <i key={i} style={{ width: w * 2 }} />)}
-                </span>
-              </span>
-            </div>
-          </div>
-          {tokens.map((c, i) => (
-            <span key={c} className={`token token--${i}`} aria-hidden="true">
-              <i />{c}
-            </span>
-          ))}
+      <Orbit stage={stageRef} progress={scrollYProgress} active={inView} ready={ready} />
+
+      <motion.div className="portrait" style={{ y: manY }}>
+        <motion.div
+          className="portrait__reveal"
+          initial={{ clipPath: 'inset(100% -10% 0% -10%)' }}
+          animate={reveal ? { clipPath: 'inset(0% -10% 0% -10%)' } : undefined}
+          transition={{ duration: 1.5, ease: easeInOut, delay: 0.15 }}
+        >
+          <motion.span className="portrait__echo" style={{ x: echoX, y: echoY }} aria-hidden="true" />
+          <motion.img
+            className="portrait__img"
+            style={{ x: manX, y: manLift }}
+            src="/img/hero-cut.webp"
+            srcSet="/img/hero-cut-560.webp 560w, /img/hero-cut.webp 962w"
+            sizes="(max-width: 639px) 104vw, (max-width: 1023px) 560px, 42vw"
+            width="962"
+            height="1030"
+            onLoad={(e) => { const done = () => setPhoto(true); e.currentTarget.decode().then(done, done) }}
+            onError={() => setPhoto(true)}
+            fetchPriority="high"
+            alt="Sharon K Varghese, Software Developer in Kochi"
+          />
         </motion.div>
+        {/* the bright line that "prints" the portrait, once */}
+        <motion.span
+          className="portrait__line"
+          aria-hidden="true"
+          initial={{ y: '100%', opacity: 0 }}
+          animate={reveal ? { y: '0%', opacity: [0, 1, 1, 0] } : undefined}
+          transition={{ duration: 1.5, ease: easeInOut, delay: 0.15, opacity: { duration: 1.5, times: [0, 0.08, 0.85, 1], delay: 0.15 } }}
+        />
+      </motion.div>
+
+      <motion.div className="plate" {...rise(1.3)}>
+        <Monogram size={30} />
+        <span className="plate__text"><b>ID · SH46ON</b><small>KOCHI · IN</small></span>
+        <span className="plate__code" aria-hidden="true">
+          {bars.map((w, i) => <i key={i} style={{ width: w }} />)}
+        </span>
       </motion.div>
 
       <motion.div

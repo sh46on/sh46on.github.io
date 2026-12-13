@@ -107,15 +107,16 @@ export const projects = [
   },
 ]
 
+// `at` places a print on the desktop table: left / top / width in % of the table, r in degrees.
 export const gallery = [
-  { src: '/img/park-2.webp', w: 34, ratio: '3 / 2', caption: 'Slow mornings', y: [60, -60], r: [-3, 2] },
-  { src: '/img/street.webp', w: 20, ratio: '2 / 3', caption: 'After hours', y: [-40, 80], r: [4, -2] },
-  { src: '/img/park-1.webp', w: 28, ratio: '3 / 2', caption: 'Between commits', y: [90, -30], r: [-1, -5] },
-  { src: '/img/mural.webp', w: 22, ratio: '3 / 4', caption: 'Painted backdrops', y: [-70, 40], r: [5, 1], pos: '30% 45%' },
-  { src: '/img/selfie.webp', w: 20, ratio: '4 / 5', caption: 'Weekend mode', y: [40, -80], r: [-4, 2] },
-  { src: '/img/night.webp', w: 18, ratio: '3 / 4', caption: 'City lights', y: [-50, 60], r: [3, -2] },
-  { src: '/img/park-4.webp', w: 30, ratio: '3 / 2', caption: 'Thinking it through', y: [30, -90], r: [-4, 1] },
-  { src: '/img/stairs.webp', w: 20, ratio: '3 / 4', caption: 'Taking the stairs', y: [-60, 50], r: [2, 6] },
+  { src: '/img/park-2.webp', ratio: '3 / 2', caption: 'Slow mornings', at: { l: 34, t: 0, w: 27, r: -3 } },
+  { src: '/img/street.webp', ratio: '3 / 4', caption: 'After hours', pos: '50% 40%', at: { l: 63, t: 3, w: 17, r: 4 }, tape: true },
+  { src: '/img/park-1.webp', ratio: '3 / 2', caption: 'Between commits', at: { l: 0, t: 49, w: 26, r: -4 }, tape: true },
+  { src: '/img/mural.webp', ratio: '3 / 4', caption: 'Painted backdrops', pos: '30% 45%', at: { l: 82, t: 0, w: 17, r: -3 } },
+  { src: '/img/selfie.webp', ratio: '4 / 5', caption: 'Weekend mode', at: { l: 27, t: 42, w: 17, r: 5 } },
+  { src: '/img/night.webp', ratio: '3 / 4', caption: 'City lights', pos: '50% 70%', at: { l: 46, t: 43, w: 17, r: -4 }, tape: true },
+  { src: '/img/park-4.webp', ratio: '4 / 5', caption: 'Thinking it through', pos: '42% 50%', at: { l: 65, t: 52, w: 16, r: 3 } },
+  { src: '/img/stairs.webp', ratio: '3 / 4', caption: 'Taking the stairs', at: { l: 82, t: 46, w: 17, r: 5 }, tape: true },
 ]
 
 export const experience = [

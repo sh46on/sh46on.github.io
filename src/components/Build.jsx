@@ -1,144 +1,140 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
-import { ease } from './UI'
+import { motion, useInView, useMotionValueEvent, useScroll } from 'framer-motion'
+import { Icon } from './Icons'
+import { projects } from '../data'
 
 /*
-  "How I build": an isometric, CSS-3D model of a full-stack product.
-  Scrolling drops each layer — data, API, interface, deploy — out of the air
-  onto a blueprint floor, where it locks onto the layer below. At the end the
-  stack compresses and a "live" beacon lights up. Everything is DOM, so the
-  labels stay crisp at any size; the scene's scale comes from one CSS unit (--u).
+  "How I build": three records travel from a database table to three live sites.
+  They start as rows, leave as JSON, land as cards in an interface and ship.
+
+  Built to stay smooth: scrolling only decides which of the four steps is on
+  (`data-step`), and CSS transitions move everything between them using nothing
+  but transform and opacity. No per-frame JavaScript, no 3D layers, no blur.
+  Lengths are multiples of --u (1% of the scene's width), so the scene scales
+  as one drawing.
 */
 
 const steps = [
   {
     label: 'Data',
+    file: 'models.sql',
     title: 'Model the data first.',
     sub: 'Schemas, relations and indexes that answer in milliseconds, not seconds.',
     tools: ['MySQL', 'PostgreSQL', 'MongoDB'],
-    color: '#a30019',
   },
   {
     label: 'API',
+    file: 'views.py',
     title: 'Wire up honest APIs.',
     sub: 'Django REST endpoints with auth, roles and validation the frontend can trust.',
     tools: ['Django', 'DRF', 'JWT / OAuth'],
-    color: '#cf0c25',
   },
   {
     label: 'Interface',
+    file: 'App.jsx',
     title: 'Craft the interface.',
     sub: 'React and Angular components, motion, and layouts tuned for every screen size.',
     tools: ['React', 'Angular', 'Framer Motion'],
-    color: '#ef1a33',
   },
   {
     label: 'Ship',
+    file: 'deploy.yml',
     title: 'Ship it — then look after it.',
     sub: 'Containerised, deployed, measured and maintained long after launch day.',
     tools: ['Docker', 'Linux VPS', 'AWS S3'],
-    color: '#ff4458',
   },
 ]
+const LAST = steps.length - 1
 
-// Each layer lands during [arrive, arrive + 0.16] of the section's scroll progress.
-const arrive = (i) => 0.03 + i * 0.2
-const GAP = 17
-const GAP_TIGHT = 11
+const short = { keqa: ['deals', 'Retail'], dqd: ['gaming', 'Booking'], loveland: ['travel', 'Tours'] }
 
-/* ---------- what's printed on each layer ---------- */
-function DataFace() {
-  const rows = [['id', 'store', 'valid'], ['01', 'lulu', 'sat'], ['02', 'paris', 'sun'], ['03', 'dqd', 'live']]
+// One record, drawn the three ways it exists on its way to the screen.
+function Rec({ p, i }) {
+  const [sector, tag] = short[p.id]
   return (
-    <div className="face face--data">
-      <span className="face__tag">schema.sql</span>
-      <div className="face__table">
-        {rows.map((r, i) => (
-          <div key={i} className={i === 0 ? 'th' : ''}>{r.map((c) => <span key={c}>{c}</span>)}</div>
-        ))}
+    <div className={`rec rec--${i}`} style={{ '--i': i }}>
+      <div className="rec__face rec__row">
+        <span>0{i + 1}</span><b>{p.name}</b><em>{sector}</em>
       </div>
-      <div className="face__keys"><i /><i /><i /></div>
-    </div>
-  )
-}
-
-function ApiFace() {
-  const lines = [['GET', '/api/deals', '200'], ['POST', '/api/book', '201'], ['GET', '/api/slots', '200'], ['AUTH', 'jwt ✓', '38ms']]
-  return (
-    <div className="face face--api">
-      <span className="face__tag">api/v1</span>
-      <div className="face__lines">
-        {lines.map(([m, path, code]) => (
-          <div key={path}><b>{m}</b><span>{path}</span><em>{code}</em></div>
-        ))}
+      <div className="rec__face rec__json">
+        <span className="rec__req"><b>GET</b>/products/{i + 1}<em>200</em></span>
+        <span className="rec__body">{'{ '}<i>name</i>: &quot;{p.name}&quot;{' }'}</span>
+      </div>
+      <div className="rec__face rec__card">
+        <span className="rec__art"><i /></span>
+        <small>{tag}</small>
+        <b>{p.name}</b>
+        <span className="rec__btn">Visit</span>
       </div>
     </div>
   )
 }
 
-function UiFace() {
+function Scene({ step, live }) {
   return (
-    <div className="face face--ui">
-      <span className="face__tag">app.jsx</span>
-      <div className="face__ui">
-        <div className="ui__nav"><i /><i /><i /></div>
-        <div className="ui__hero"><span /><span /></div>
-        <div className="ui__cards"><i /><i /><i /></div>
-        <div className="ui__btn" />
+    <div className={`flow ${live ? 'is-live' : ''}`} data-step={step} aria-hidden="true">
+      <div className="flow__rings"><i /><i /><i /></div>
+
+      <div className="flow__world">
+        {/* 1 — table */}
+        <div className="plate-db">
+          <div className="plate-db__head"><span>id</span><span>name</span><span>sector</span></div>
+          <div className="plate-db__foot">3 rows</div>
+        </div>
+
+        {/* 2 — wires between the database and the client */}
+        <div className="plate-api">
+          {[0, 1, 2].map((i) => <span key={i} className="wire" style={{ '--i': i }}><i /></span>)}
+          <span className="node node--db"><Icon name="layers" size={18} />db</span>
+          <span className="node node--ui"><Icon name="send" size={18} />app</span>
+          <span className="plate-api__gate">api/v1 · auth ✓</span>
+        </div>
+
+        {/* 3 — browser */}
+        <div className="plate-ui">
+          <div className="plate-ui__bar"><i /><i /><i /><span className="plate-ui__url">localhost:5173</span><span className="plate-ui__url plate-ui__url--live">https · in production</span></div>
+          <div className="plate-ui__hero"><b /><b /></div>
+        </div>
+
+        {projects.map((p, i) => <Rec key={p.id} p={p} i={i} />)}
+
+        <svg className="flow__cursor" viewBox="0 0 24 24"><path d="M4 2.5 20 11l-7 2.2L9.6 20 4 2.5Z" /></svg>
+      </div>
+
+      {/* 4 — the same page on a phone, and the three addresses it answers on */}
+      <div className="flow__phone">
+        <i className="flow__notch" />
+        {projects.map((p) => <span key={p.id}><i /><b>{p.name}</b></span>)}
+      </div>
+      <ul className="flow__live">
+        {projects.map((p, i) => <li key={p.id} style={{ '--i': i }}><i />{p.domain}<b>live</b></li>)}
+      </ul>
+
+      {/* the file being worked on, rolling like a counter */}
+      <div className="flow__file">
+        <span className="flow__roll">{steps.map((s) => <span key={s.file}>{s.file}</span>)}</span>
       </div>
     </div>
-  )
-}
-
-function ShipFace() {
-  return (
-    <div className="face face--ship">
-      <span className="face__tag">production</span>
-      <div className="face__radar">
-        <i /><i /><i />
-        <b>LIVE</b>
-      </div>
-      <div className="face__uptime"><span>uptime</span><b>99.9%</b></div>
-    </div>
-  )
-}
-
-const faces = [DataFace, ApiFace, UiFace, ShipFace]
-
-function Slab({ i, p, active }) {
-  const a = arrive(i)
-  const z = useTransform(p, [a - 0.06, a + 0.14, 0.82, 0.95], [140, i * GAP, i * GAP, i * GAP_TIGHT])
-  const o = useTransform(p, [a - 0.06, a + 0.03], [0, 1])
-  const r = useTransform(p, [a - 0.06, a + 0.14], [i % 2 ? -80 : 80, 0])
-  const Face = faces[i]
-  return (
-    <motion.div
-      className={`slab ${active ? 'is-active' : ''}`}
-      style={{ '--z': z, '--o': o, '--r': r, '--c': steps[i].color }}
-    >
-      <div className="slab__top"><Face /></div>
-      <div className="slab__side slab__side--s" />
-      <div className="slab__side slab__side--w" />
-    </motion.div>
   )
 }
 
 export default function Build() {
   const section = useRef(null)
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 })
+  const live = useInView(section)
   const [step, setStep] = useState(0)
 
-  useMotionValueEvent(p, 'change', (v) => {
-    const s = v < arrive(1) ? 0 : v < arrive(2) ? 1 : v < arrive(3) ? 2 : 3
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const s = Math.min(LAST, Math.floor(v * steps.length))
     setStep((cur) => (cur === s ? cur : s))
   })
 
-  const spin = useTransform(p, [0, 1], [-52, -24])
-  const tilt = useTransform(p, [0, 0.5, 1], [62, 56, 58])
-  const beam = useTransform(p, [0.82, 0.94], [0, 1])
-  const beamZ = useTransform(p, [0.82, 0.95], [3 * GAP, 3 * GAP_TIGHT])
-  const bar = useTransform(p, [0, 0.96], [0, 1])
+  const go = (i) => {
+    const r = section.current.getBoundingClientRect()
+    const top = r.top + window.scrollY + ((i + 0.5) / steps.length) * (r.height - window.innerHeight)
+    if (window.__lenis) window.__lenis.scrollTo(top, { duration: 1 })
+    else window.scrollTo({ top, behavior: 'smooth' })
+  }
 
   return (
     <section className="build" ref={section} aria-label="How I build">
@@ -147,57 +143,37 @@ export default function Build() {
           <div className="build__copy">
             <div className="build__head">
               <span className="build__kicker"><span className="shead__index">01</span>How I build</span>
-              <h2 className="build__title">Full stack, <span className="em">layer by layer.</span></h2>
+              <h2 className="build__title">From a table row <span className="em">to a live product.</span></h2>
             </div>
 
-            <ol className="build__steps" aria-hidden="true">
+            <div className="build__steps">
               {steps.map((s, i) => (
-                <li key={s.label} className={i === step ? 'on' : i < step ? 'done' : ''} style={{ '--c': s.color }}>
+                <button key={s.label} type="button" className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}>
                   <small>0{i + 1}</small>{s.label}
-                </li>
+                </button>
               ))}
-            </ol>
-
-            <div className="build__detail">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={step}
-                  initial={{ opacity: 0, y: 26, rotateX: -40 }}
-                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                  exit={{ opacity: 0, y: -20, rotateX: 30 }}
-                  transition={{ duration: 0.5, ease }}
-                  style={{ transformPerspective: 800 }}
-                >
-                  <h3 className="build__step-title">{steps[step].title}</h3>
-                  <p className="build__sub">{steps[step].sub}</p>
-                  <ul className="build__tools">
-                    {steps[step].tools.map((t) => <li key={t} style={{ '--c': steps[step].color }}>{t}</li>)}
-                  </ul>
-                </motion.div>
-              </AnimatePresence>
             </div>
 
-            <div className="build__track"><motion.span style={{ scaleX: bar }} /></div>
+            {/* All four texts share one grid cell, so changing step never moves the layout. */}
+            <div className="build__detail" aria-hidden="true">
+              {steps.map((s, i) => (
+                <div key={s.label} className={i === step ? 'on' : i < step ? 'past' : ''}>
+                  <h3 className="build__step-title">{s.title}</h3>
+                  <p className="build__sub">{s.sub}</p>
+                  <ul className="build__tools">{s.tools.map((t) => <li key={t}>{t}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="build__track"><motion.span style={{ scaleX: scrollYProgress }} /></div>
           </div>
 
-          <div className="build__stage" aria-hidden="true">
-            <motion.div className="iso" style={{ '--tilt': tilt, '--spin': spin }}>
-              <div className="iso__floor" />
-              {steps.map((s, i) => (
-                <div key={`ghost-${s.label}`} className="iso__ghost" style={{ '--z': i * GAP }} />
-              ))}
-              {steps.map((s, i) => <Slab key={s.label} i={i} p={p} active={i === step} />)}
-              <motion.div className="beam" style={{ '--b': beam, '--bz': beamZ }}>
-                <span /><span />
-              </motion.div>
-            </motion.div>
-            <span className="build__shadow" />
-          </div>
+          <div className="build__stage"><Scene step={step} live={live} /></div>
         </div>
 
         {/* Screen-reader version of the four steps */}
         <ol className="sr-only">
-          {steps.map((s) => <li key={s.label}>{s.label}: {s.title} {s.sub}</li>)}
+          {steps.map((s) => <li key={s.label}>{s.label}: {s.title} {s.sub} {s.tools.join(', ')}.</li>)}
         </ol>
       </div>
     </section>
