@@ -3,19 +3,28 @@ import {
   animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring,
 } from 'framer-motion'
 import { Icon, Monogram } from './Icons'
-import { Btn, ease, easeInOut, Magnetic } from './UI'
+import { Btn, ease, easeInOut, Magnetic, Scramble } from './UI'
 import { nav, profile } from '../data'
 import { scrollToId, useActiveSection } from '../hooks'
 
-/* ---------- Loader ---------- */
+/* ---------- Loader: a short terminal boot sequence ---------- */
+const boot = [
+  [0, 'SV/OS 26.12 — cold boot'],
+  [10, 'mount /dev/portfolio', 'ok'],
+  [28, 'load react@19 three@0.187', 'ok'],
+  [46, 'link django.rest + postgres', 'ok'],
+  [64, 'compile shaders (core, dust)', 'ok'],
+  [82, 'handshake: hello, visitor', 'ok'],
+]
+
 export function Loader({ onDone }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     const c = animate(0, 100, {
-      duration: 1.5,
+      duration: 1.7,
       ease: [0.65, 0, 0.35, 1],
       onUpdate: (v) => setN(Math.round(v)),
-      onComplete: () => setTimeout(onDone, 220),
+      onComplete: () => setTimeout(onDone, 240),
     })
     return () => c.stop()
   }, [onDone])
@@ -28,25 +37,36 @@ export function Loader({ onDone }) {
       transition={{ duration: 1, ease: easeInOut }}
     >
       <div className="loader__top">
-        <Monogram size={44} />
-        <span>Portfolio — {new Date().getFullYear()}</span>
+        <Monogram size={40} />
+        <span>sharon@portfolio:~ — {new Date().getFullYear()}</span>
       </div>
-      <div className="loader__name">
-        {['Sharon', 'Varghese'].map((w, i) => (
-          <span className="split__mask" key={w}>
-            <motion.span
-              initial={{ y: '105%' }}
-              animate={{ y: '0%' }}
-              transition={{ duration: 0.9, ease, delay: 0.1 + i * 0.12 }}
-            >
-              {w}
-            </motion.span>
-          </span>
-        ))}
+      <div className="loader__mid">
+        <ol className="loader__log" aria-hidden="true">
+          {boot.filter(([at]) => n >= at).map(([at, line, ok]) => (
+            <motion.li key={at} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
+              <span className="loader__gt">&gt;</span> {line}
+              {ok && <span className={n >= at + 14 ? 'loader__ok' : 'loader__wait'}>{n >= at + 14 ? '[ ok ]' : '[ .. ]'}</span>}
+            </motion.li>
+          ))}
+        </ol>
+        <div className="loader__name">
+          {['Sharon', 'Varghese'].map((w, i) => (
+            <span className="split__mask" key={w}>
+              <motion.span
+                style={{ transformPerspective: 600, originY: 1 }}
+                initial={{ y: '105%', rotateX: -80 }}
+                animate={{ y: '0%', rotateX: 0 }}
+                transition={{ duration: 0.9, ease, delay: 0.1 + i * 0.12 }}
+              >
+                {w}
+              </motion.span>
+            </span>
+          ))}
+        </div>
       </div>
       <div className="loader__bottom">
-        <span>{profile.role}</span>
-        <span className="loader__count">{String(n).padStart(3, '0')}</span>
+        <span>{profile.role} · {profile.location}</span>
+        <span className="loader__count">{String(n).padStart(3, '0')}<small>%</small></span>
       </div>
       <motion.span className="loader__bar" style={{ scaleX: n / 100 }} />
     </motion.div>
@@ -83,6 +103,7 @@ export function Cursor() {
         style={{ x: sx, y: sy }}
       >
         <span className="cursor-ring__inner">
+          <i /><i /><i /><i />
           <span>{state.label}</span>
         </span>
       </motion.div>
@@ -123,13 +144,15 @@ export function ThemeToggle({ theme, toggle }) {
 
 const ids = nav.map((n) => n.id)
 
-function Brand() {
+// The small line under the name is a live path to the section on screen,
+// re-decoded each time it changes.
+function Brand({ active }) {
   return (
     <a href="#home" className="brand" onClick={(e) => { e.preventDefault(); scrollToId('home') }} aria-label="Back to top">
-      <Monogram size={38} />
+      <Monogram size={36} />
       <span className="brand__text">
         <b>Sharon Varghese</b>
-        <small>Software Developer</small>
+        <small aria-hidden="true"><Scramble key={active} text={`~/${active}`} speed={26} /></small>
       </span>
     </a>
   )
@@ -165,11 +188,11 @@ export function Header({ bp, theme, toggle, ready }) {
         animate={{ y: ready ? (hidden ? -110 : 0) : -100 }}
         transition={{ duration: 0.6, ease }}
       >
-        <Brand />
+        <Brand active={active} />
 
         {bp === 'desktop' && (
           <nav className="pillnav" aria-label="Primary">
-            {nav.filter((n) => n.id !== 'home').map((n) => (
+            {nav.filter((n) => n.id !== 'home').map((n, i) => (
               <a
                 key={n.id}
                 href={`#${n.id}`}
@@ -179,7 +202,7 @@ export function Header({ bp, theme, toggle, ready }) {
                 {active === n.id && (
                   <motion.span layoutId="pill" className="pillnav__bg" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
                 )}
-                <span>{n.label}</span>
+                <span><small>0{i + 1}</small>{n.label}</span>
               </a>
             ))}
           </nav>
@@ -266,7 +289,7 @@ export function MobileChrome({ theme, toggle, ready }) {
         animate={{ y: show ? 0 : -90 }}
         transition={{ duration: 0.5, ease }}
       >
-        <Brand />
+        <Brand active={active} />
         <ThemeToggle theme={theme} toggle={toggle} />
       </motion.header>
 

@@ -4,7 +4,7 @@ import Lenis from 'lenis'
 import { Cursor, Header, Loader, MobileChrome, Progress } from './components/Chrome'
 import Hero, { Marquee } from './components/Hero'
 import Work from './components/Work'
-import Film from './components/Film'
+import Build from './components/Build'
 import About from './components/About'
 import Gallery from './components/Gallery'
 import { Contact, Earlier, Footer, Journey, Learning, Toolkit } from './components/Sections'
@@ -50,6 +50,7 @@ export default function App() {
         {loading && <Loader key="loader" onDone={done} />}
       </AnimatePresence>
 
+      <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       {fine && bp === 'desktop' && <Cursor />}
       <Progress />
 
@@ -60,7 +61,7 @@ export default function App() {
       <main className={`app app--${bp}`}>
         <Hero ready={ready} bp={bp} />
         <Marquee />
-        <Film bp={bp} />
+        <Build />
         <Work bp={bp} />
         <About bp={bp} />
         <Gallery bp={bp} />

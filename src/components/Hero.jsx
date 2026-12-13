@@ -1,30 +1,15 @@
-import { useRef } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import {
   motion, useAnimationFrame, useInView, useMotionValue, useScroll, useSpring, useTransform, useVelocity,
 } from 'framer-motion'
-import { Btn, ease } from './UI'
-import { Icon } from './Icons'
+import { Btn, ease, Scramble, Typer } from './UI'
+import { Icon, Monogram } from './Icons'
 import { marquee, profile } from '../data'
 import { srcSet } from '../img'
 import { scrollToId } from '../hooks'
 
-function Letters({ word, play, delay = 0, className = '' }) {
-  return (
-    <span className={`hero__word ${className}`} aria-hidden="true">
-      {word.split('').map((ch, i) => (
-        <span className="split__mask" key={i}>
-          <motion.span
-            initial={{ y: '115%' }}
-            animate={play ? { y: '0%' } : undefined}
-            transition={{ duration: 1.1, ease, delay: delay + i * 0.045 }}
-          >
-            {ch}
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  )
-}
+// three.js is only fetched once the page is up, in its own chunk.
+const HeroScene = lazy(() => import('./HeroScene'))
 
 // Rotating "watch bezel" badge. The ring text is stretched to exactly one
 // circumference (textLength), so it always closes into a seamless loop.
@@ -32,7 +17,7 @@ const RING_R = 45
 const RING_LEN = 2 * Math.PI * RING_R
 
 function Badge() {
-  const parts = ['SOFTWARE Developer', 'KOCHI', 'SINCE 2024']
+  const parts = ['SOFTWARE DEVELOPER', 'KOCHI', 'SINCE 2024']
   return (
     <a
       href="#work"
@@ -51,7 +36,7 @@ function Badge() {
               {parts.map((p) => (
                 <tspan key={p}>
                   {p}
-                  <tspan className="badge__star"> ✦ </tspan>
+                  <tspan className="badge__star">{' // '}</tspan>
                 </tspan>
               ))}
             </textPath>
@@ -67,87 +52,110 @@ function Badge() {
   )
 }
 
+// hh:mm:ss since the page opened, written straight to the DOM (no re-renders).
+function Uptime() {
+  const ref = useRef(null)
+  const last = useRef(-1)
+  useAnimationFrame((t) => {
+    const s = Math.floor(t / 1000)
+    if (s === last.current || !ref.current) return
+    last.current = s
+    const pad = (n) => String(n).padStart(2, '0')
+    ref.current.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`
+  })
+  return <span ref={ref}>00:00:00</span>
+}
+
+const tokens = ['<React />', '{ django }', '@angular']
+const stackWords = ['react', 'angular', 'django', 'python', 'rest-apis', 'three.js']
+const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 3]
+
 export default function Hero({ ready, bp }) {
   const ref = useRef(null)
+  const inView = useInView(ref, { margin: '0px 0px -10% 0px' })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const k = bp === 'desktop' ? 1 : bp === 'tablet' ? 0.7 : 0.45
 
-  const yMain = useTransform(scrollYProgress, [0, 1], [0, -140 * k])
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.25])
-  const yA = useTransform(scrollYProgress, [0, 1], [0, -360 * k])
-  const rA = useTransform(scrollYProgress, [0, 1], [-7, -16])
-  const yB = useTransform(scrollYProgress, [0, 1], [0, 220 * k])
-  const rB = useTransform(scrollYProgress, [0, 1], [6, 14])
   const yCopy = useTransform(scrollYProgress, [0, 1], [0, 120 * k])
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 160 * k])
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -220 * k])
+  const cardTurn = useTransform(scrollYProgress, [0, 1], [0, -18])
 
-  // Gentle tilt toward the pointer (desktop only).
+  // Card tilt: follows the mouse on desktop, sways on its own on touch screens.
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
-  const smx = useSpring(mx, { stiffness: 80, damping: 18 })
-  const smy = useSpring(my, { stiffness: 80, damping: 18 })
-  const tiltX = useTransform(smy, [-0.5, 0.5], [6, -6])
-  const tiltY = useTransform(smx, [-0.5, 0.5], [-8, 8])
-  const shiftA = useTransform(smx, [-0.5, 0.5], [-24, 24])
-  const shiftB = useTransform(smx, [-0.5, 0.5], [18, -18])
+  const smx = useSpring(mx, { stiffness: 70, damping: 16 })
+  const smy = useSpring(my, { stiffness: 70, damping: 16 })
+  const tiltX = useTransform(smy, [-0.5, 0.5], [14, -14])
+  const tiltYBase = useTransform(smx, [-0.5, 0.5], [-18, 18])
+  const tiltY = useTransform([tiltYBase, cardTurn], ([a, b]) => a + b)
+  const sheenX = useTransform(smx, [-0.5, 0.5], ['0%', '100%'])
+  const sheenY = useTransform(smy, [-0.5, 0.5], ['0%', '100%'])
+  const desktop = bp === 'desktop'
 
   const onMove = (e) => {
-    if (bp !== 'desktop') return
+    if (!desktop || e.pointerType !== 'mouse') return
     const r = ref.current.getBoundingClientRect()
     mx.set((e.clientX - r.left) / r.width - 0.5)
     my.set((e.clientY - r.top) / r.height - 0.5)
   }
+  const onLeave = () => { if (desktop) { mx.set(0); my.set(0) } }
 
-  // Name + intro, the longer details, and the photo stage. Phones show the photos
-  // straight after the name so the first screen isn't just text.
+  useAnimationFrame((t) => {
+    if (desktop || !inView) return
+    mx.set(Math.sin(t / 2200) * 0.38)
+    my.set(Math.cos(t / 2900) * 0.3)
+  })
+
+  const rise = (delay) => ({
+    initial: { opacity: 0, y: 18 },
+    animate: ready ? { opacity: 1, y: 0 } : undefined,
+    transition: { duration: 0.8, ease, delay },
+  })
+
   const intro = (
     <>
-      <motion.p
-        className="eyebrow"
-        initial={{ opacity: 0, y: 16 }}
-        animate={ready ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.8, ease, delay: 0.1 }}
-      >
+      <motion.p className="eyebrow" {...rise(0.1)}>
         <span className="pulse" />
-        {profile.role} at {profile.company}
+        <span>{profile.role}</span>
+        <span className="eyebrow__at">@ {profile.company}</span>
       </motion.p>
 
       <h1 className="hero__name" aria-label={profile.full}>
-        <Letters word={profile.first} play={ready} delay={0.15} />
-        <span className="hero__line2">
+        <span className="hero__line"><Scramble text={profile.first} play={ready} delay={0.15} /></span>
+        <span className="hero__line hero__line--2">
           <motion.span
-            className="hero__k serif"
-            initial={{ opacity: 0, rotate: -20, scale: 0.6 }}
-            animate={ready ? { opacity: 1, rotate: 0, scale: 1 } : undefined}
-            transition={{ duration: 1, ease, delay: 0.55 }}
+            className="hero__k"
             aria-hidden="true"
+            initial={{ opacity: 0, x: -24 }}
+            animate={ready ? { opacity: 1, x: 0 } : undefined}
+            transition={{ duration: 0.9, ease, delay: 0.5 }}
           >
             K.
           </motion.span>
-          <Letters word={profile.last} play={ready} delay={0.35} />
+          <Scramble text={profile.last} play={ready} delay={0.35} />
         </span>
       </h1>
+
+      <motion.p className="hero__type" {...rise(0.65)}>
+        <span className="hero__prompt">~/sharon</span>
+        <span className="hero__dollar">$</span>
+        <span className="hero__cmd">build --with</span>
+        <Typer words={stackWords} play={ready} />
+      </motion.p>
     </>
   )
+
   const details = (
     <>
-      <motion.p
-        className="hero__lede"
-        initial={{ opacity: 0, y: 24 }}
-        animate={ready ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.9, ease, delay: 0.75 }}
-      >
+      <motion.p className="hero__lede" {...rise(0.8)}>
         I build web products that feel quick and considered — React and Angular up front,
         Python and Django underneath. Engineering at Quest Innovative Solutions in Kochi
         since <b>{profile.since}</b>.
       </motion.p>
 
-      <motion.div
-        className="hero__ctas"
-        initial={{ opacity: 0, y: 24 }}
-        animate={ready ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.9, ease, delay: 0.9 }}
-      >
+      <motion.div className="hero__ctas" {...rise(0.92)}>
         <Btn href="#work" cursor="View">Selected work</Btn>
         <Btn href="#contact" variant="ghost" icon="send">Get in touch</Btn>
       </motion.div>
@@ -164,64 +172,85 @@ export default function Hero({ ready, bp }) {
       </motion.dl>
     </>
   )
+
   const stage = (
-  <div className="hero__stage">
-    <motion.div
-      className="frame frame--main"
-      style={{ y: yMain, rotateX: tiltX, rotateY: tiltY }}
-      initial={{ clipPath: 'inset(100% 0% 0% 0% round 999px 999px 28px 28px)' }}
-      animate={ready ? { clipPath: 'inset(0% 0% 0% 0% round 999px 999px 28px 28px)' } : undefined}
-      transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], delay: 0.3 }}
-    >
-      <motion.img
-        src="/img/forest.webp"
-        srcSet={srcSet('/img/forest.webp')}
-        sizes="(max-width: 639px) 84vw, (max-width: 1023px) 70vw, 36vw"
-        decoding="async"
-        alt="Sharon K Varghese, Software Developer in Kochi"
-        fetchPriority="high"
-        style={{ scale: imgScale }}
-      />
-    </motion.div>
-
-    <motion.div className="frame-pos frame-pos--a" style={{ y: yA, x: shiftA }}>
-      <motion.div
-        className="frame frame--polaroid"
-        style={{ rotate: rA }}
-        initial={{ opacity: 0, scale: 0.7 }}
-        animate={ready ? { opacity: 1, scale: 1 } : undefined}
-        transition={{ duration: 1.1, ease, delay: 0.9 }}
-      >
-        <img src="/img/park-2.webp" srcSet={srcSet('/img/park-2.webp')} sizes="(max-width: 639px) 52vw, 22vw" alt="Sharon Varghese outdoors" loading="lazy" decoding="async" />
-        <span className="frame__cap">outdoors, 2025</span>
+    <div className="hero__stage">
+      <motion.div className="hero__scene" style={{ y: sceneY }}>
+        <span className="hero__glow" aria-hidden="true" />
+        {ready && (
+          <Suspense fallback={null}>
+            <HeroScene progress={scrollYProgress} bp={bp} />
+          </Suspense>
+        )}
       </motion.div>
-    </motion.div>
 
-    <motion.div className="frame-pos frame-pos--b" style={{ y: yB, x: shiftB }}>
       <motion.div
-        className="frame frame--stamp"
-        style={{ rotate: rB }}
-        initial={{ opacity: 0, scale: 0.7 }}
-        animate={ready ? { opacity: 1, scale: 1 } : undefined}
-        transition={{ duration: 1.1, ease, delay: 1.05 }}
+        className="hud"
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={ready ? { opacity: 1 } : undefined}
+        transition={{ duration: 1, delay: 1.2 }}
       >
-        <img src="/img/studio-face.webp" alt="Sharon Varghese (sh46on) — portrait" decoding="async" />
+        <span className="hud__tl"><b><i className="pulse" />SYS.ONLINE</b><small>UPTIME <Uptime /></small></span>
+        <span className="hud__tr"><b>LAT 09.93°N</b><small>LON 76.26°E</small></span>
       </motion.div>
-    </motion.div>
 
-    <motion.div
-      className="hero__badge"
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={ready ? { opacity: 1, scale: 1 } : undefined}
-      transition={{ duration: 1, ease, delay: 1.2 }}
-    >
-      <Badge />
-    </motion.div>
-  </div>
+      <motion.div
+        className="idcard-wrap"
+        style={{ y: cardY, transformPerspective: 1200 }}
+        initial={{ opacity: 0, rotateX: 50, scale: 0.85 }}
+        animate={ready ? { opacity: 1, rotateX: 0, scale: 1 } : undefined}
+        transition={{ duration: 1.4, ease, delay: 0.45 }}
+      >
+        <motion.div className="idcard" style={{ rotateX: tiltX, rotateY: tiltY, '--hx': sheenX, '--hy': sheenY }}>
+          <div className="idcard__body">
+            <img
+              src="/img/forest.webp"
+              srcSet={srcSet('/img/forest.webp')}
+              sizes="(max-width: 639px) 60vw, (max-width: 1023px) 40vw, 24vw"
+              decoding="async"
+              alt="Sharon K Varghese, Software Developer in Kochi"
+              fetchPriority="high"
+            />
+            <span className="idcard__scan" aria-hidden="true" />
+            <span className="idcard__sheen" aria-hidden="true" />
+            <div className="idcard__top">
+              <Monogram size={28} />
+              <span>ID · SH46ON</span>
+            </div>
+            <div className="idcard__meta">
+              <small>Software Developer</small>
+              <b>Sharon K Varghese</b>
+              <span className="idcard__row">
+                <span>KOCHI · IN</span>
+                <span className="idcard__code" aria-hidden="true">
+                  {bars.map((w, i) => <i key={i} style={{ width: w * 2 }} />)}
+                </span>
+              </span>
+            </div>
+          </div>
+          {tokens.map((c, i) => (
+            <span key={c} className={`token token--${i}`} aria-hidden="true">
+              <i />{c}
+            </span>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        className="hero__badge"
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={ready ? { opacity: 1, scale: 1 } : undefined}
+        transition={{ duration: 1, ease, delay: 1.2 }}
+      >
+        <Badge />
+      </motion.div>
+    </div>
   )
 
   return (
-    <section id="home" className="hero" ref={ref} onPointerMove={onMove}>
+    <section id="home" className="hero" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave}>
+      <div className="hero__floor" aria-hidden="true"><span /></div>
       <div className="container hero__grid">
         {bp === 'mobile' ? (
           <>
@@ -279,7 +308,7 @@ function MarqueeRow({ items, base = -2, className }) {
             {items.map((t) => (
               <span key={t} className="marquee__item">
                 {t}
-                <svg viewBox="0 0 24 24" className="marquee__star"><path d="M12 0c.6 6.6 5.4 11.4 12 12-6.6.6-11.4 5.4-12 12-.6-6.6-5.4-11.4-12-12C6.6 11.4 11.4 6.6 12 0Z" /></svg>
+                <span className="marquee__sep" aria-hidden="true">/</span>
               </span>
             ))}
           </span>

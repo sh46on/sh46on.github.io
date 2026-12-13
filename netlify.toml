@@ -3,6 +3,10 @@
   command = "npm run build"
   publish = "dist"
 
+# Serverless functions (the visitor counter at /api/visits lives here).
+[functions]
+  directory = "netlify/functions"
+
 [build.environment]
   # Vite 8 needs Node 20.19+ or 22.12+.
   NODE_VERSION = "22"

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Counter, Reveal, SectionHead } from './UI'
+import { Counter, ease, Reveal, SectionHead, useTilt } from './UI'
 import { stats } from '../data'
 import { srcSet } from '../img'
 
@@ -35,6 +35,36 @@ function Dots({ total, filled }) {
   )
 }
 
+function Stat({ s, i }) {
+  const [tiltRef, tilt] = useTilt(9)
+  return (
+    <motion.div
+      ref={tiltRef}
+      className="stat brackets"
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
+      style={tilt.style}
+      initial={{ opacity: 0, y: 60, rotateX: -55 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+      viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+      transition={{ duration: 1, ease, delay: i * 0.08 }}
+    >
+      <div className="stat__head">
+        <span className="stat__num">{String(i + 1).padStart(2, '0')}</span>
+        <span className="stat__tag">{s.tag}</span>
+      </div>
+      <div className="stat__value">
+        <b><Counter to={s.value} /></b>
+        <span className="stat__suffix">{s.suffix}</span>
+      </div>
+      <div className="stat__foot">
+        <Dots total={s.dots[0]} filled={s.dots[1]} />
+        <p className="stat__label">{s.label}</p>
+      </div>
+    </motion.div>
+  )
+}
+
 function ScrollStory() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] })
@@ -63,11 +93,13 @@ export default function About({ bp }) {
   )
   const scale = useTransform(scrollYProgress, [0, 1], [1.35, 1])
   const tagY = useTransform(scrollYProgress, [0, 1], [80, -80])
+  const turn = useTransform(scrollYProgress, [0, 0.5, 1], [-14, 0, 10])
+  const [tiltRef, tilt] = useTilt(10)
 
   return (
     <section id="about" className="section about">
       <div className="container">
-        <SectionHead index="02" kicker="About" title="Developer by trade, *craftsman* by habit." />
+        <SectionHead index="03" kicker="About" title="Developer by trade, *craftsman* by habit." />
 
         <div className="about__grid">
           <div className="about__text">
@@ -88,35 +120,28 @@ export default function About({ bp }) {
           </div>
 
           <div className="about__media" ref={frameRef}>
+            <motion.div
+              ref={tiltRef}
+              className="about__tilt"
+              onPointerMove={tilt.onPointerMove}
+              onPointerLeave={tilt.onPointerLeave}
+              style={{ ...tilt.style, rotateY: bp === 'desktop' ? tilt.style.rotateY : turn }}
+            >
             <motion.div className="about__frame" style={{ clipPath: clip }}>
               <motion.img src="/img/studio.webp" srcSet={srcSet('/img/studio.webp')} sizes="(max-width: 639px) 92vw, 32vw" alt="Sharon K Varghese — studio portrait" loading="lazy" decoding="async" style={{ scale }} />
             </motion.div>
             {bp !== 'mobile' && (
               <motion.div className="about__tag" style={{ y: tagY }}>
-                <span className="serif">Kochi</span>
+                <span className="about__city">Kochi</span>
                 <small>9.93° N, 76.26° E</small>
               </motion.div>
             )}
+            </motion.div>
           </div>
         </div>
 
         <div className="stats">
-          {stats.map((s, i) => (
-            <Reveal className="stat" key={s.label} delay={i * 0.08}>
-              <div className="stat__head">
-                <span className="stat__num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="stat__tag">{s.tag}</span>
-              </div>
-              <div className="stat__value">
-                <b><Counter to={s.value} /></b>
-                <span className="stat__suffix serif">{s.suffix}</span>
-              </div>
-              <div className="stat__foot">
-                <Dots total={s.dots[0]} filled={s.dots[1]} />
-                <p className="stat__label">{s.label}</p>
-              </div>
-            </Reveal>
-          ))}
+          {stats.map((s, i) => <Stat key={s.label} s={s} i={i} />)}
         </div>
       </div>
     </section>

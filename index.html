@@ -39,8 +39,8 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="application-name" content="Sharon K Varghese" />
     <meta name="apple-mobile-web-app-title" content="SV" />
-    <meta name="theme-color" content="#F2EEE6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0D0E0C" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)" />
 
     <!-- Open Graph (Facebook, LinkedIn, WhatsApp, Google) -->
     <meta property="og:type" content="profile" />
@@ -72,8 +72,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" as="image" href="/img/forest.webp" type="image/webp" fetchpriority="high" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap"
       rel="stylesheet"
+    />
+    <!-- The three product cards are drawn in each product's own typefaces. Loaded without blocking the first paint. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800;900&family=Barlow+Condensed:wght@600;700&family=Orbitron:wght@700;900&family=Cormorant+Garamond:wght@500;600&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"
     />
 
     <!-- Structured data: tells search engines who this page is about and links every profile. -->
@@ -177,8 +182,8 @@
 
     <style>
       /* Styles for the static first paint below (replaced by the app once JS loads). */
-      .seo-static { min-height: 100vh; padding: 12vh 6vw; background: #f2eee6; color: #141511; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
-      [data-theme='dark'] .seo-static { background: #0d0e0c; color: #ede9df; }
+      .seo-static { min-height: 100vh; padding: 12vh 6vw; background: #fafafa; color: #0a0a0a; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      [data-theme='dark'] .seo-static { background: #060606; color: #f5f5f5; }
       .seo-static h1 { font-size: clamp(2.6rem, 8vw, 6rem); line-height: 0.95; letter-spacing: -0.04em; margin: 0 0 16px; }
       .seo-static p, .seo-static li { max-width: 44em; opacity: 0.8; }
       .seo-static a { color: inherit; }

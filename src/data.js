@@ -68,7 +68,6 @@ export const projects = [
       'Consent-aware analytics and ad placements',
     ],
     stack: ['React', 'Vite', 'Django REST', 'Firebase', 'Linux VPS'],
-    theme: { bg: '#7d0f16', bg2: '#b3141f', ink: '#fff6f2', accent: '#ffd23f' },
   },
   {
     id: 'dqd',
@@ -87,7 +86,6 @@ export const projects = [
       'Playable loading screen with three mini-games',
     ],
     stack: ['React 19', 'Framer Motion', 'Django', 'Google OAuth', 'Recharts'],
-    theme: { bg: '#07070d', bg2: '#141028', ink: '#f2f0ff', accent: '#39ff88' },
   },
   {
     id: 'loveland',
@@ -106,7 +104,6 @@ export const projects = [
       'SEO-friendly pages for Kerala tour searches',
     ],
     stack: ['React 18', 'Vite', 'Tailwind CSS', 'Framer Motion', 'EmailJS'],
-    theme: { bg: '#0c3a31', bg2: '#13584a', ink: '#f6f1e4', accent: '#e9b949' },
   },
 ]
 
