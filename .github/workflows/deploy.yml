@@ -37,6 +37,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Used for the canonical link, social image and sitemap (seo.config.js).
+          SITE_URL: https://sh46on.github.io
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
