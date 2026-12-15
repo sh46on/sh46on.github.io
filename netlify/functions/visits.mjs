@@ -17,10 +17,13 @@ import { getStore } from '@netlify/blobs'
 const BOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless|pagespeed|facebookexternalhit|embedly|whatsapp|telegram|discord|monitor|curl|wget|python-requests/i
 const TOTAL = 'meta/total'
 
+// The GitHub Pages copy has no functions, so it reads this counter cross-origin.
+const PAGES_ORIGIN = 'https://sh46on.github.io'
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': PAGES_ORIGIN },
   })
 
 async function readTotal(store) {

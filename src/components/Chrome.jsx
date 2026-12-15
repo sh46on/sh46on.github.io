@@ -256,7 +256,7 @@ export function Header({ bp, theme, toggle, ready }) {
               animate={{ opacity: 1, transition: { delay: 0.5 } }}
               exit={{ opacity: 0 }}
             >
-              {profile.role} · {profile.company}
+              {profile.role} · {profile.location}
             </motion.p>
           </motion.div>
         )}

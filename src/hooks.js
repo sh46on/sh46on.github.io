@@ -93,3 +93,28 @@ export function useClock(timeZone = 'Asia/Kolkata') {
   }, [])
   return time
 }
+
+// Modal behaviour: locks page scroll, closes on Escape and keeps Tab inside `box`.
+export function useDialog(box, open, onClose) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Tab' || !box.current) return
+      const items = [...box.current.querySelectorAll('a[href], button, [tabindex="0"]')]
+      const first = items[0]
+      const last = items[items.length - 1]
+      const inside = box.current.contains(document.activeElement)
+      if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus() }
+    }
+    window.__lenis?.stop()
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.__lenis?.start()
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [box, open, onClose])
+}

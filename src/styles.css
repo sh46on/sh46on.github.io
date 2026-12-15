@@ -779,6 +779,12 @@ mark { background: none; color: inherit; }
 .pcard__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
 .pcard__stack { display: flex; flex-wrap: wrap; gap: 6px; max-width: 58%; }
 .pcard__stack span { font-family: var(--f-mono); font-size: 11px; padding: 4px 9px; border-radius: 6px; background: var(--p-chip-bg); box-shadow: inset 0 0 0 1px var(--p-chip-line); }
+.pcard__case {
+  position: relative; font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: inherit; padding: 4px 9px; border-radius: 6px;
+  color: var(--p-ink); box-shadow: inset 0 0 0 1px var(--p-accent); transition: background 0.3s, color 0.3s;
+}
+.pcard__case::after { content: ''; position: absolute; inset: -9px -3px; } /* larger tap area */
+.pcard__case:hover { background: var(--p-btn); color: var(--p-btn-ink); }
 .pcard__visual { position: relative; overflow: hidden; container-type: inline-size; }
 
 /* --- per-product design systems (taken from the live sites) --- */
@@ -1156,6 +1162,9 @@ mark { background: none; color: inherit; }
 .row.is-open .row__plus { transform: rotate(45deg); background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 20px rgba(255, 40, 65, 0.4); }
 .row__body { overflow: hidden; background: var(--night); color: var(--ink-2); }
 .row__body p { padding: 0 14px 30px calc(70px + 34px); max-width: 52em; font-size: 16px; }
+.row__link, .case__links a { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent-text); }
+.row__link { display: block; width: fit-content; margin-top: 12px; }
+.row__link:hover, .case__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* =========================================================
    Learning — certificates (package list) and education (git log)
@@ -1214,6 +1223,18 @@ mark { background: none; color: inherit; }
   box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5); transition: transform 0.4s var(--ease), background 0.3s;
 }
 .lightbox__close:hover { transform: rotate(90deg); background: var(--accent); color: var(--accent-ink); }
+
+/* Project case studies, in the same dialog. */
+.case { width: min(820px, 100%); max-height: calc(100vh - 2 * clamp(16px, 5vw, 64px)); max-height: calc(100svh - 2 * clamp(16px, 5vw, 64px)); }
+.case__scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: clamp(16px, 3vw, 32px); border-radius: 10px; }
+.case__kind { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.case__title { margin-top: 8px; padding-right: 36px; font-weight: 650; font-size: clamp(1.5rem, 2.7vw, 2.2rem); line-height: 1.08; letter-spacing: -0.045em; }
+.case__rows { margin-top: 22px; }
+.case__rows > div { display: grid; grid-template-columns: 150px 1fr; gap: 6px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.case__rows dt { font-family: var(--f-mono); font-size: 11px; line-height: 2.1; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.case__rows dd { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.case__rows .tl__pts { margin-top: 0; gap: 6px; font-size: 15px; }
+.case__links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 
 .edu { border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .edu__bar { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
@@ -1565,6 +1586,7 @@ mark { background: none; color: inherit; }
   .certs { grid-template-columns: 1fr; }
   .lightbox { padding: 12px; }
   .lightbox__fig { padding: 8px; border-radius: 14px; }
+  .case__rows > div { grid-template-columns: 1fr; }
   .lightbox__close { top: 14px; right: 14px; width: 38px; height: 38px; }
 
   .globe { --gs: 110vw; right: -45%; top: 30%; opacity: 0.45; }

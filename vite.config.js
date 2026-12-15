@@ -48,20 +48,20 @@ ${SITEMAP_IMAGES.map(([path, title]) => `    <image:image>
 
 const llms = `# ${PERSON.name}
 
-> ${PERSON.role} at ${PERSON.company} in ${PERSON.location}. Also known online as ${PERSON.aliases.slice(2).join(', ')}.
+> ${PERSON.role} (${PERSON.focus}) in ${PERSON.location}. Also known online as ${PERSON.aliases.slice(2).join(', ')}.
 
 Website: ${SITE_URL}/
 
 ## About
-- Software Developer at Quest Innovative Solutions, Kochi, since 10 August 2026.
-- Previously Software Engineer Trainee (Jun 2024 – Dec 2025) and Python Full-Stack Developer Intern (Mar – Jun 2024) at Quest Innovative Solutions.
-- Earlier: Fire Alarm Technician at Naffco Electro Mechanical Co., Abu Dhabi.
-- Works with React, Angular, JavaScript, Python, Django, Django REST Framework, MySQL, MongoDB, Firebase, Docker and AWS S3.
+- About 1 year 9 months of software development experience.
+- Software Engineer Trainee (Jun 2024 – Dec 2025) and Python Full-Stack Developer Intern (Mar – Jun 2024) at Quest Innovative Solutions.
+- Earlier: Fire Alarm Technician at Naffco Electro Mechanical Co. (LLC), Abu Dhabi (2023 – 2024).
+- Works with Python, Django, Django REST Framework, React, Angular, JavaScript, PostgreSQL, MySQL, MongoDB, Firebase, Docker and AWS S3.
 
 ## Projects
-- [Deals by KEQA](https://dealsbykeqa.com): supermarket flyer and deals platform for Qatar (web, Android, iOS).
-- [DQD Gaming](https://dqdgaming.com): booking platform for a gaming lounge.
-- [Loveland Holidays](https://lovelandholidays.com): Kerala and South India travel website.
+- [Deals by KEQA](https://dealsbykeqa.com): supermarket flyer and deals platform for Qatar (web and mobile app), built with React and Django REST Framework.
+- [DQD Gaming](https://dqdgaming.com): booking platform for a gaming lounge, built with React, Django and PostgreSQL.
+- [Loveland Holidays](https://lovelandholidays.com): Kerala and South India travel website, built with React, Vite and Tailwind CSS.
 
 ## Profiles
 - GitHub: https://github.com/sh46on

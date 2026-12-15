@@ -106,9 +106,10 @@ export default function About({ bp }) {
             <ScrollStory />
             <Reveal className="about__body" delay={0.1}>
               <p>
-                I'm Sharon K Varghese, a Software Developer at Quest Innovative Solutions in Kochi.
-                I rejoined Quest on August 10, 2026 after a year and a half there as a trainee,
-                shipping full-stack products with React, Angular and Django. Online I go by{' '}
+                I'm Sharon K Varghese, a Full-Stack Developer in Kochi. From March 2024 to
+                December 2025 I worked at Quest Innovative Solutions, first as an intern and then
+                as a Software Engineer Trainee. I built REST APIs with Django REST Framework,
+                interfaces with React and Angular, and the databases behind them. Online I go by{' '}
                 <b>sh46on</b> — the SV mark around this site is mine.
               </p>
               <p>

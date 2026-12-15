@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, use
 import { Btn, ease, Reveal, SectionHead, SplitWords, useTilt } from './UI'
 import { Icon } from './Icons'
 import { certifications, earlier, education, experience, links, nav, profile, projects, skills } from '../data'
-import { scrollToId, useClock } from '../hooks'
+import { scrollToId, useClock, useDialog } from '../hooks'
 
 /* ---------- Journey ---------- */
 export function Journey({ bp }) {
@@ -27,7 +27,7 @@ export function Journey({ bp }) {
                 </p>
                 <div className="journey__now">
                   <span className="pulse" />
-                  <span>Now: {profile.role}, {profile.company}</span>
+                  <span>{profile.role} · {profile.experience}</span>
                 </div>
               </div>
             </aside>
@@ -39,7 +39,7 @@ export function Journey({ bp }) {
             {experience.map((e, i) => (
               <motion.li
                 key={e.role + e.when}
-                className={`tl ${e.current ? 'tl--now' : ''}`}
+                className={`tl ${i === 0 ? 'tl--now' : ''}`}
                 style={{ transformPerspective: 1100, originX: 0 }}
                 initial={{ opacity: 0, x: 40, rotateY: -32 }}
                 whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
@@ -56,7 +56,7 @@ export function Journey({ bp }) {
                 <ul className="tl__pts">
                   {e.points.map((pt) => <li key={pt}>{pt}</li>)}
                 </ul>
-                {i === 0 && <span className="tl__ghost" aria-hidden="true">NOW</span>}
+                {i === 0 && <span className="tl__ghost" aria-hidden="true">{e.current ? 'NOW' : e.when.slice(-4)}</span>}
               </motion.li>
             ))}
           </ol>
@@ -197,7 +197,14 @@ export function Earlier({ bp }) {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.5, ease }}
                     >
-                      <p>{p.desc}</p>
+                      <p>
+                        {p.desc}
+                        {p.repo && (
+                          <a className="row__link" href={p.repo} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on GitHub`}>
+                            View on GitHub ↗
+                          </a>
+                        )}
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -213,23 +220,14 @@ export function Earlier({ bp }) {
 /* ---------- Learning ---------- */
 // Full-screen preview of a certificate image.
 function CertPreview({ cert, onClose }) {
-  useEffect(() => {
-    if (!cert) return
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
-    window.__lenis?.stop()
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.__lenis?.start()
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [cert, onClose])
+  const box = useRef(null)
+  useDialog(box, !!cert, onClose)
 
   return (
     <AnimatePresence>
       {cert && (
         <motion.div
+          ref={box}
           className="lightbox"
           role="dialog"
           aria-modal="true"
@@ -512,6 +510,10 @@ export function Contact({ bp }) {
 // Unique visitors, counted server-side by a salted hash of the visitor's IP
 // (netlify/functions/visits.mjs). Asked once per browser session; if the
 // endpoint isn't there (local dev) the count simply stays unknown.
+const VISITS_URL = window.location.hostname.endsWith('.github.io')
+  ? 'https://sh46on.netlify.app/api/visits' // GitHub Pages has no server functions
+  : '/api/visits'
+
 function useVisits() {
   const [n, setN] = useState(() => {
     try {
@@ -520,10 +522,9 @@ function useVisits() {
     } catch { return null }
   })
   useEffect(() => {
-    // GitHub Pages has no server functions, so asking would only log a 405.
-    if (n != null || window.location.hostname.endsWith('.github.io')) return
+    if (n != null) return
     const ctrl = new AbortController()
-    fetch('/api/visits', { method: 'POST', signal: ctrl.signal })
+    fetch(VISITS_URL, { method: 'POST', signal: ctrl.signal })
       .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
       .then((d) => {
         if (!d || typeof d.count !== 'number') return
@@ -567,7 +568,7 @@ function Terminal({ visits }) {
         say('help · whoami · projects · stack · socials · contact · ls · cd <section> · date · echo · clear · sudo hire-sharon')
         break
       case 'whoami':
-        say(`${profile.full} — ${profile.role} @ ${profile.company}, ${profile.location}.`)
+        say(`${profile.full} — ${profile.role} | ${profile.focus}. ${profile.location}.`)
         break
       case 'projects':
         projects.forEach((p) => say(`→ ${p.name.padEnd(18, ' ')} ${p.domain}`, p.url))
@@ -750,7 +751,7 @@ export function Footer() {
           </div>
           <div className="fcol fcol--wide">
             <h4>Currently</h4>
-            <p>{profile.role} at {profile.company}.</p>
+            <p>{profile.role} in {profile.location}.</p>
             <a href="#contact" className="fcol__mail" onClick={(e) => { e.preventDefault(); openLink(links.email) }} data-cursor="Write">
               Say hello <Icon name="arrow" size={16} />
             </a>

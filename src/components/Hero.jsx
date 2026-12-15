@@ -16,7 +16,7 @@ const RING_R = 45
 const RING_LEN = 2 * Math.PI * RING_R
 
 function Badge() {
-  const parts = ['SOFTWARE DEVELOPER', 'KOCHI', 'SINCE 2024']
+  const parts = ['FULL-STACK DEVELOPER', 'KOCHI', 'SINCE 2024']
   return (
     <a
       href="#work"
@@ -178,7 +178,7 @@ export default function Hero({ ready, bp }) {
       <motion.p className="eyebrow" {...rise(0.1)}>
         <span className="pulse" />
         <span>{profile.role}</span>
-        <span className="eyebrow__at">@ {profile.company}</span>
+        <span className="eyebrow__at">{profile.focus}</span>
       </motion.p>
 
       <h1 className="hero__name" aria-label={profile.full}>
@@ -209,9 +209,8 @@ export default function Hero({ ready, bp }) {
   const details = (
     <>
       <motion.p className="hero__lede" {...rise(0.8)}>
-        I build web products that feel quick and considered — React and Angular up front,
-        Python and Django underneath. Developer at Quest Innovative Solutions in Kochi
-        since <b>{profile.since}</b>.
+        I build <b>full-stack web products</b>: React and Angular up front, Python, Django REST
+        Framework and SQL or MongoDB underneath, shipped with Git, Docker and cloud tools.
       </motion.p>
 
       <motion.div className="hero__ctas" {...rise(0.92)}>
@@ -226,8 +225,8 @@ export default function Hero({ ready, bp }) {
         transition={{ duration: 1, delay: 1.1 }}
       >
         <div><dt>Based in</dt><dd>{profile.location}</dd></div>
-        <div><dt>Currently</dt><dd>Software Developer</dd></div>
-        <div><dt>Stack</dt><dd>React · Django</dd></div>
+        <div><dt>Experience</dt><dd>{profile.experience}</dd></div>
+        <div><dt>Stack</dt><dd>Python · Django · React · Angular</dd></div>
       </motion.dl>
     </>
   )
@@ -275,7 +274,7 @@ export default function Hero({ ready, bp }) {
             onLoad={(e) => { const done = () => setPhoto(true); e.currentTarget.decode().then(done, done) }}
             onError={() => setPhoto(true)}
             fetchPriority="high"
-            alt="Sharon K Varghese, Software Developer in Kochi"
+            alt="Sharon K Varghese, Full-Stack Developer in Kochi"
           />
         </motion.div>
         {/* the bright line that "prints" the portrait, once */}
