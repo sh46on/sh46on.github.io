@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 concurrency:
@@ -18,53 +17,50 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy through SSH
+      - name: Validate SSH Secrets
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          COMMIT_SHA: ${{ github.sha }}
-
         run: |
           set -e
+          test -n "$VPS_HOST" || { echo "VPS_HOST missing"; exit 1; }
+          test -n "$VPS_USER" || { echo "VPS_USER missing"; exit 1; }
+          test -n "$SSH_PRIVATE_KEY" || { echo "SSH_PRIVATE_KEY missing"; exit 1; }
+          test -n "$SSH_KNOWN_HOSTS" || { echo "SSH_KNOWN_HOSTS missing"; exit 1; }
+          echo "All SSH secrets are configured."
 
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -e
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy to Hetzner
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -e
 
           ssh -i ~/.ssh/deploy_key \
             -o StrictHostKeyChecking=yes \
             "$VPS_USER@$VPS_HOST" \
-            "bash -s" <<EOF
-
-          set -e
-
-          cd /YOUR/PROJECT/PATH
-
-          echo "Fetching latest changes..."
-          git fetch origin main
-
-          echo "Checking out deployment commit..."
-          git reset --hard "$COMMIT_SHA"
-
-          echo "Building and deploying..."
-          docker compose \
-            -f docker-compose.prod.yml \
-            --env-file .env.production \
-            up -d --build --remove-orphans
-
-          echo "Checking container status..."
-          docker compose \
-            -f docker-compose.prod.yml \
-            --env-file .env.production \
-            ps
+            "cd /YOUR/PROJECT/PATH && \
+             git fetch origin main && \
+             git reset --hard $COMMIT_SHA && \
+             docker compose \
+             -f docker-compose.prod.yml \
+             --env-file .env.production \
+             up -d --build --remove-orphans"
 
           echo "Deployment completed."
-
-          EOF
