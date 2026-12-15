@@ -210,7 +210,7 @@ export default function Hero({ ready, bp }) {
     <>
       <motion.p className="hero__lede" {...rise(0.8)}>
         I build web products that feel quick and considered — React and Angular up front,
-        Python and Django underneath. Engineering at Quest Innovative Solutions in Kochi
+        Python and Django underneath. Developer at Quest Innovative Solutions in Kochi
         since <b>{profile.since}</b>.
       </motion.p>
 

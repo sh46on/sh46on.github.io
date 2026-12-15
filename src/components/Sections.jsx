@@ -520,7 +520,8 @@ function useVisits() {
     } catch { return null }
   })
   useEffect(() => {
-    if (n != null) return
+    // GitHub Pages has no server functions, so asking would only log a 405.
+    if (n != null || window.location.hostname.endsWith('.github.io')) return
     const ctrl = new AbortController()
     fetch('/api/visits', { method: 'POST', signal: ctrl.signal })
       .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
