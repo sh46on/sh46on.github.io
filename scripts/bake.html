@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bake the building's pictures</title>
+<!--
+  Makes every picture in public/building/, and the link preview, from the code in src/desktop/building/.
+  Run `npm run dev`, open /scripts/bake.html and click a picture to save it.
+  Needed again only after changing the facade, the opening room or the typeface.
+    facade.webp      the openings in the street wall, as a distance field the 3D view reads
+    hall-*.webp      the opening room, shown until the 3D view is ready and wherever it cannot run
+    name.webp        the shape of the name in light, for the plain page
+    tree.webp        the courtyard tree's shadow, for the plain page
+    wall.webp        a repeating piece of concrete, for the plain page and the project dialog
+    og-image.jpg     what WhatsApp, LinkedIn and others show for a link (goes in public/)
+-->
+<style>body { margin: 0; background: #888; font: 14px system-ui } figure { margin: 16px } img { max-width: 100%; max-height: 420px; display: block; cursor: pointer }</style>
+<body></body>
+<script type="module">
+import { MAP, NAME, SUNRISE, drawFacade } from '/src/desktop/building/facade.js'
+import { createRenderer } from '/src/desktop/building/renderer.js'
+import { sceneAt, stops } from '/src/desktop/building/route.js'
+import { profile } from '/src/data.js'
+
+const result = (window.result = {})
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })
+const wanted = new URLSearchParams(location.search).get('only')?.split(',')
+const want = (name) => !wanted || wanted.some((n) => name.startsWith(n))
+function keep(name, c, quality) {
+  const url = c.toDataURL(name.endsWith('.jpg') ? 'image/jpeg' : 'image/webp', quality)
+  result[name] = url
+  const f = document.createElement('figure'), a = document.createElement('a'), img = new Image()
+  a.href = url; a.download = name; img.src = url; a.append(img); f.append(a, `${name}, ${Math.round((url.length * 0.75) / 1024)} KB`)
+  document.body.append(f)
+}
+
+const face = new FontFace('Special Gothic Condensed One', 'url(/fonts/special-gothic-condensed.woff2)')
+document.fonts.add(await face.load())
+
+// ---- the facade, as a signed distance field
+const PPM = 40, SS = 2 // pixels per metre, supersampling
+if (want('facade')) {
+  const w = Math.round(MAP.w * PPM), h = Math.round(MAP.h * PPM), W = w * SS, H = h * SS
+  const g = canvas(W, H).getContext('2d', { willReadFrequently: true })
+  drawFacade(g, PPM * SS)
+  const src = g.getImageData(0, 0, W, H).data
+  // Exact distance transform (Felzenszwalb and Huttenlocher), one axis at a time.
+  const distance = (open) => {
+    const f = new Float32Array(W * H)
+    // grey edge pixels tell how much of them is covered, which places the edge more finely than the grid
+    for (let i = 0; i < f.length; i++) { const a = open ? src[i * 4] / 255 : 1 - src[i * 4] / 255; f[i] = a >= 1 ? 0 : a <= 0 ? 1e12 : Math.max(0, 0.5 - a) ** 2 }
+    const n = Math.max(W, H), v = new Int32Array(n), z = new Float64Array(n + 1), line = new Float64Array(n), out = new Float64Array(n)
+    const pass = (off, step, len) => {
+      for (let i = 0; i < len; i++) line[i] = f[off + i * step]
+      let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20
+      for (let q = 1; q < len; q++) {
+        let s = (line[q] + q * q - line[v[k]] - v[k] ** 2) / (2 * q - 2 * v[k])
+        while (s <= z[k]) { k--; s = (line[q] + q * q - line[v[k]] - v[k] ** 2) / (2 * q - 2 * v[k]) }
+        v[++k] = q; z[k] = s; z[k + 1] = 1e20
+      }
+      for (let q = 0, j = 0; q < len; q++) { while (z[j + 1] < q) j++; out[q] = (q - v[j]) ** 2 + line[v[j]] }
+      for (let i = 0; i < len; i++) f[off + i * step] = out[i]
+    }
+    for (let x = 0; x < W; x++) pass(x, W, H)
+    for (let y = 0; y < H; y++) pass(y * W, 1, W)
+    return f
+  }
+  const toOpen = distance(true), toWall = distance(false)
+  const out = canvas(w, h), o = out.getContext('2d'), img = o.createImageData(w, h)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0
+    for (let b = 0; b < SS; b++) for (let a = 0; a < SS; a++) { const i = (y * SS + b) * W + x * SS + a; s += Math.sqrt(toWall[i]) - Math.sqrt(toOpen[i]) }
+    const m = s / (SS * SS) / (PPM * SS)
+    const v = 255 * Math.min(1, Math.max(0, 0.5 + m / (2 * MAP.range))), k = (y * w + x) * 4
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = v; img.data[k + 3] = 255
+  }
+  o.putImageData(img, 0, 0)
+  keep('facade.webp', out, 1) // lossless: this picture is data, and compression noise would show as wavy letters
+}
+
+// The finished field, read back the way the shader reads it. Metres, positive inside an opening.
+const field = await (async () => {
+  const b = await createImageBitmap(await (await fetch(result['facade.webp'] ?? '/building/facade.webp')).blob(), { colorSpaceConversion: 'none' })
+  const g = canvas(b.width, b.height).getContext('2d', { willReadFrequently: true })
+  g.drawImage(b, 0, 0)
+  const { data, width: w, height: h } = g.getImageData(0, 0, b.width, b.height)
+  const at = (i, j) => data[(Math.min(h - 1, Math.max(0, j)) * w + Math.min(w - 1, Math.max(0, i))) * 4]
+  return (x, y) => {
+    const u = ((x - MAP.x) / MAP.w) * w - 0.5, v = ((MAP.y + MAP.h - y) / MAP.h) * h - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, c = v - j
+    return (((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - c) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * c) / 255 - 0.5) * 2 * MAP.range
+  }
+})()
+const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const PEN = 0.05 // half the width of a shadow's soft edge on the back wall
+
+// ---- pictures taken with the real renderer
+const shots = canvas(16, 16)
+const gpu = await createRenderer(shots)
+function take(w, h, state) {
+  gpu.resize(w, h); gpu.render(state)
+  const c = canvas(w, h); c.getContext('2d').drawImage(shots, 0, 0)
+  return c
+}
+if (want('hall')) for (const [name, pale] of [['hall-dark.webp', 0], ['hall-light.webp', 1]]) {
+  // 230 units wide and 170 tall, where 100 units are the height the 3D view shows (see --k in base.css)
+  const scene = sceneAt(0, 230 / 170)
+  scene.pale = pale
+  scene.cam.fov = 2 * Math.atan((stops.home.h * 1.7) / 2 / stops.home.d)
+  keep(name, take(2208, 1632, scene), 0.72)
+}
+if (want('og')) {
+  const scene = sceneAt(0, 1200 / 630)
+  scene.pale = 0
+  scene.cam.yaw += 0.012; scene.cam.pitch += 0.024
+  const pic = canvas(1200, 630), g = pic.getContext('2d')
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(take(2400, 1260, scene), 0, 0, 1200, 630)
+  document.fonts.add(await new FontFace('Special Gothic', 'url(/fonts/special-gothic.woff2)', { weight: '400 700' }).load())
+  g.fillStyle = '#f4efe4'
+  g.font = '68px "Special Gothic Condensed One"'; g.fillText(profile.now, 58, 494)
+  g.font = '400 30px "Special Gothic"'; g.fillText(`${profile.company}, Kochi`, 60, 543)
+  keep('og-image.jpg', pic, 0.86)
+}
+if (want('name')) {
+  // seen square on from far away, so that metres map straight to pixels
+  const x0 = NAME.x - 0.2, x1 = x0 + 8.5, y1 = 17.12, y0 = 13.32, w = 1040, h = Math.round((w * (y1 - y0)) / (x1 - x0)), far = 90
+  const scene = { ...sceneAt(0, w / h), pale: 0, dust: 0, see: [0] }
+  scene.cam = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: far - 8, yaw: 0, pitch: 0, fov: 2 * Math.atan((y1 - y0) / 2 / far), pin: far }
+  const lit = take(w, h, scene).getContext('2d').getImageData(0, 0, w, h).data
+  const out = canvas(w, h), o = out.getContext('2d'), img = o.createImageData(w, h)
+  const mean = [0, 0, 0]; let n = 0
+  const cover = (i) => { const x = x0 + ((i % w) + 0.5) / w * (x1 - x0), y = y1 - (Math.floor(i / w) + 0.5) / h * (y1 - y0); return smoothstep(-PEN, PEN, field(x + 8 * SUNRISE[0], y + 8 * SUNRISE[1])) }
+  for (let i = 0; i < w * h; i++) if (cover(i) > 0.99) { n++; for (let k = 0; k < 3; k++) mean[k] += lit[i * 4 + k] }
+  for (let i = 0; i < w * h; i++) {
+    const a = cover(i)
+    for (let k = 0; k < 3; k++) img.data[i * 4 + k] = a > 0.9 ? lit[i * 4 + k] : mean[k] / n
+    img.data[i * 4 + 3] = a * 255
+  }
+  o.putImageData(img, 0, 0)
+  keep('name.webp', out, 0.5)
+}
+
+if (want('tree')) {
+  const x0 = -21.4, y0 = 0.2, w = 440, h = 520, m = 13 / h // 13 m tall
+  const out = canvas(w, h), o = out.getContext('2d'), img = o.createImageData(w, h)
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const k = (j * w + i) * 4
+    img.data[k] = 58; img.data[k + 1] = 34; img.data[k + 2] = 14
+    img.data[k + 3] = 255 * (1 - smoothstep(-0.055, 0.055, field(x0 + (i + 0.5) * m, y0 + 13 - (j + 0.5) * m)))
+  }
+  o.putImageData(img, 0, 0)
+  keep('tree.webp', out, 0.4)
+}
+
+if (want('wall')) {
+  // 3.6 m square: two formwork panels wide, four high. Grey only; CSS multiplies it with a colour.
+  const c = canvas(720, 720), gl = c.getContext('webgl2', { preserveDrawingBuffer: true })
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s }
+  const p = gl.createProgram()
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'out vec2 q; void main() { q = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = vec4(q * 2. - 1., 0., 1.); }'))
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `in vec2 q; out vec4 o;
+float h1(vec2 p, vec2 per) { p = mod(p, per); p = fract(p * vec2(.1031, .1130) + .117); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13 + p.y); }
+float vn(vec2 p, vec2 per) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h1(i, per), h1(i + vec2(1, 0), per), f.x), mix(h1(i + vec2(0, 1), per), h1(i + vec2(1, 1), per), f.x), f.y); }
+float fbm(vec2 p, vec2 per) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * vn(p, per); p = p * 2.; per *= 2.; a *= .5; } return s; }
+void main() {
+  vec2 pan = vec2(1.8, .9), c = q * 3.6 / pan, id = floor(c), f = (fract(c) - .5) * pan, e = pan * .5 - abs(f);
+  float tone = .93 + .10 * (h1(id * 1.7 + 3., vec2(64.)) - .5) + .26 * (fbm(q * 3. + 2., vec2(3.)) - .5) + .15 * (fbm(q * 14. + 9., vec2(14.)) - .5);
+  tone *= 1. - .10 * smoothstep(.52, .80, fbm(vec2(q.x * 20., q.y * 2.), vec2(20., 2.)));
+  tone *= 1. - .16 * smoothstep(.93, .985, vn(q * 85. + 3., vec2(85.)));
+  tone *= 1. - .40 * smoothstep(.013, .003, min(e.x, e.y));
+  float r = length(vec2(abs(f.x) - .45, abs(f.y) - .225));
+  tone *= 1. - .42 * smoothstep(.031, .022, r); tone *= 1. - .08 * smoothstep(.062, .030, r);
+  o = vec4(vec3(clamp(tone, 0., 1.)), 1.);
+}`))
+  gl.linkProgram(p); gl.useProgram(p); gl.viewport(0, 0, 720, 720); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  keep('wall.webp', c, 0.5)
+}
+window.done = true
+</script>
+</html>

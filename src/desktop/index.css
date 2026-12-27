@@ -1,0 +1,5 @@
+/* The condition is PC from src/version.js. */
+@import './styles/base.css' (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine);
+@import './styles/plain.css' (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine);
+@import './styles/stage.css' (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine);
+@import './styles/overlays.css' (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine);

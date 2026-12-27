@@ -1,0 +1,7 @@
+/* Phones, tablets and narrow windows: everything PC in src/version.js says no to. Also a computer
+   without JavaScript, which stays on the page as the build wrote it. */
+@import './styles/base.css' not all and (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine), (scripting: none);
+@import './styles/top.css' not all and (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine), (scripting: none);
+@import './styles/build.css' not all and (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine), (scripting: none);
+@import './styles/sections.css' not all and (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine), (scripting: none);
+@import './styles/end.css' not all and (min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine), (scripting: none);

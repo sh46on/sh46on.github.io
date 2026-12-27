@@ -1,7 +1,6 @@
 // Responsive photo helper. Each photo listed here also exists as `<name>-640.webp`,
 // so phones download (and decode) a small copy instead of the full-size file.
 const fullWidths = {
-  forest: 1050,
   mural: 899,
   night: 960,
   'park-1': 1600,

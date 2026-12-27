@@ -1,5 +1,18 @@
 // All site content lives here, so copy can be edited without touching components.
 
+// First stint: Mar 2024 to 30 Dec 2025 (21 months). Second: since 10 Aug 2026, still running.
+// The total is worked out from the dates, so it never goes stale.
+const REJOINED = new Date(2026, 7, 10)
+function experienceSoFar(now = new Date()) {
+  let months = (now.getFullYear() - REJOINED.getFullYear()) * 12 + now.getMonth() - REJOINED.getMonth()
+  if (now.getDate() < REJOINED.getDate()) months -= 1
+  const total = 21 + Math.max(0, months)
+  const y = Math.floor(total / 12)
+  const m = total % 12
+  const part = (n, word) => (n ? `${n} ${word}${n > 1 ? 's' : ''}` : '')
+  return [part(y, 'year'), part(m, 'month')].filter(Boolean).join(' ')
+}
+
 export const profile = {
   first: 'Sharon',
   middle: 'K.',
@@ -7,8 +20,9 @@ export const profile = {
   full: 'Sharon K Varghese',
   role: 'Full-Stack Developer',
   focus: 'Python, Django, React & Angular',
-  // Mar 2024 (internship) to 30 Dec 2025 (end of the trainee role).
-  experience: '1 year 9 months',
+  now: 'Software Engineer',
+  company: 'Quest Innovative Solutions',
+  experience: experienceSoFar(),
   location: 'Kochi, Kerala',
 }
 
@@ -25,24 +39,36 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/sharon-varghese-38ba58325/',
   github: 'https://github.com/sh46on',
   instagram: 'https://www.instagram.com/sh.46.on/',
-  instagramOfficial: 'https://www.instagram.com/shqronvargheseofficial/',
   facebook: 'https://www.facebook.com/sh.46.on',
 }
 
+// The two versions share these section ids, so a link to a section works in both.
 export const nav = [
+  { id: 'home', label: 'Home' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'work', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'system', label: 'System' },
+  { id: 'contact', label: 'Contact' },
+]
+
+export const dock = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'work', label: 'Work', icon: 'briefcase' },
   { id: 'about', label: 'About', icon: 'user' },
-  { id: 'journey', label: 'Journey', icon: 'route' },
+  { id: 'experience', label: 'Journey', icon: 'route' },
   { id: 'skills', label: 'Toolkit', icon: 'layers' },
   { id: 'contact', label: 'Contact', icon: 'send' },
 ]
 
+export const resume = '/Sharon-K-Varghese-Resume.pdf'
+
+// Shown by the mobile version only.
 export const marquee = [
   'React.js', 'Django', 'Angular', 'Python', 'REST APIs', 'Framer Motion',
   'PostgreSQL', 'MySQL', 'Firebase', 'Docker', 'AWS S3', 'MongoDB', 'Bootstrap 5',
 ]
-
 export const stats = [
   // dots: how many squares the mini graphic draws, and how many of them are filled
   { value: 20, suffix: '+', tag: 'Components', label: 'Reusable UI components shipped', dots: [20, 20] },
@@ -51,7 +77,16 @@ export const stats = [
   { value: 3, suffix: '+', tag: 'Industry', label: 'Industrial projects shipped', dots: [3, 3] },
 ]
 
-// `caseStudy` fills the dialog behind each card's "Case study" chip. Leave a field
+export const about = {
+  lead: 'I started out servicing fire alarm panels in Abu Dhabi, systems people trust with their lives. I write software with the same rule: it must never fail quietly.',
+  body: [
+    `I'm a Software Engineer at Quest Innovative Solutions in Kochi. I interned there in 2024, stayed on as a trainee until December 2025, and came back in August 2026. I work on REST APIs with Django REST Framework, interfaces with React and Angular, and the databases behind them. So far that adds up to 8+ full-stack apps and 3+ industrial projects.`,
+    'My diploma in industrial electrical engineering still shapes how I build: understand the whole system, check the small connections, and leave it more reliable than I found it. Online I go by sh46on.',
+  ],
+  languages: 'Malayalam, English and Hindi',
+}
+
+// `caseStudy` fills the dialog behind each card's "Read more" button. Leave a field
 // out and its row is not shown. `repo` adds a GitHub link to the dialog.
 export const projects = [
   {
@@ -59,6 +94,7 @@ export const projects = [
     name: 'Deals by KEQA',
     url: 'https://dealsbykeqa.com',
     domain: 'dealsbykeqa.com',
+    shot: '/work/keqa.webp',
     year: '2026',
     kind: 'Retail platform · Web + Mobile',
     tagline: "Qatar's supermarket flyers, in one place.",
@@ -91,6 +127,7 @@ export const projects = [
     name: 'DQD Gaming',
     url: 'https://dqdgaming.com',
     domain: 'dqdgaming.com',
+    shot: '/work/dqd.webp',
     year: '2026',
     kind: 'Booking platform · Gaming lounge',
     tagline: 'Book a console, a pool table or a movie room in a few taps.',
@@ -124,10 +161,11 @@ export const projects = [
     name: 'Loveland Holidays',
     url: 'https://lovelandholidays.com',
     domain: 'lovelandholidays.com',
+    shot: '/work/loveland.webp',
     year: '2026',
     kind: 'Travel website · Kerala & South India',
     repo: 'https://github.com/sh46on/Loveland-Travels',
-    tagline: 'Backwaters, hill stations and coastlines — one message away.',
+    tagline: 'Backwaters, hill stations and coastlines, one message away.',
     description:
       "A travel site for a tour company running trips across Kerala and South India. Visitors browse 20 destination packages from Munnar and Alleppey to Lakshadweep, Coorg and Goa, read about the team's stays, guides and multilingual drivers, and start a conversation from any package with one tap to WhatsApp, so enquiries land in the team's chat.",
     highlights: [
@@ -154,19 +192,29 @@ export const projects = [
   },
 ]
 
-// `at` places a print on the desktop table: left / top / width in % of the table, r in degrees.
 export const gallery = [
-  { src: '/img/park-2.webp', ratio: '3 / 2', caption: 'Slow mornings', at: { l: 34, t: 0, w: 27, r: -3 } },
-  { src: '/img/street.webp', ratio: '3 / 4', caption: 'After hours', pos: '50% 40%', at: { l: 63, t: 3, w: 17, r: 4 }, tape: true },
-  { src: '/img/park-1.webp', ratio: '3 / 2', caption: 'Between commits', at: { l: 0, t: 49, w: 26, r: -4 }, tape: true },
-  { src: '/img/mural.webp', ratio: '3 / 4', caption: 'Painted backdrops', pos: '30% 45%', at: { l: 82, t: 0, w: 17, r: -3 } },
-  { src: '/img/selfie.webp', ratio: '4 / 5', caption: 'Weekend mode', at: { l: 27, t: 42, w: 17, r: 5 } },
-  { src: '/img/night.webp', ratio: '3 / 4', caption: 'City lights', pos: '50% 70%', at: { l: 46, t: 43, w: 17, r: -4 }, tape: true },
-  { src: '/img/park-4.webp', ratio: '4 / 5', caption: 'Thinking it through', pos: '42% 50%', at: { l: 65, t: 52, w: 16, r: 3 } },
-  { src: '/img/stairs.webp', ratio: '3 / 4', caption: 'Taking the stairs', at: { l: 82, t: 46, w: 17, r: 5 }, tape: true },
+  { src: '/img/park-2.webp', ratio: '3 / 2', caption: 'Slow mornings' },
+  { src: '/img/street.webp', ratio: '3 / 4', caption: 'After hours', pos: '50% 40%', tape: true },
+  { src: '/img/park-1.webp', ratio: '3 / 2', caption: 'Between commits', tape: true },
+  { src: '/img/mural.webp', ratio: '3 / 4', caption: 'Painted backdrops', pos: '30% 45%' },
+  { src: '/img/selfie.webp', ratio: '4 / 5', caption: 'Weekend mode' },
+  { src: '/img/night.webp', ratio: '3 / 4', caption: 'City lights', pos: '50% 70%', tape: true },
+  { src: '/img/park-4.webp', ratio: '4 / 5', caption: 'Thinking it through', pos: '42% 50%' },
+  { src: '/img/stairs.webp', ratio: '3 / 4', caption: 'Taking the stairs', tape: true },
 ]
 
 export const experience = [
+  {
+    when: 'Aug 2026 — Present',
+    current: true,
+    role: 'Software Engineer',
+    org: 'Quest Innovative Solutions',
+    place: 'Kochi',
+    points: [
+      'Rejoined Quest on 10 August 2026, now as a Software Engineer.',
+      'Building full-stack web applications with Python, Django, React and Angular.',
+    ],
+  },
   {
     when: 'Jun 2024 — Dec 2025',
     role: 'Software Engineer Trainee',
@@ -240,12 +288,6 @@ export const skills = [
 
 export const earlier = [
   {
-    name: 'Loveland Holidays',
-    repo: 'https://github.com/sh46on/Loveland-Travels',
-    tags: ['React 18', 'Vite', 'Tailwind CSS', 'Framer Motion', 'EmailJS'],
-    desc: 'Production website for a Kerala-based travel company: touch-swipeable tour carousel, auto-sliding reviews, a validated enquiry form that emails the team through EmailJS, one-tap WhatsApp enquiries prefilled per package, an embedded Google Map, and routed About, Contact and policy pages — with sitemap, Open Graph tags and an llms.txt for search and AI discovery.',
-  },
-  {
     name: 'Smart Hiking',
     repo: 'https://github.com/sh46on/Smart-AI-Hiking',
     tags: ['Django', 'AI', 'Location APIs'],
@@ -286,4 +328,66 @@ export const certifications = [
 export const education = [
   { title: 'Diploma in Industrial Electrical Engineering', where: 'Little Flower Engineering Institute, Kalamassery', when: '2022 — 2023', note: '90%' },
   { title: 'B.Com — Finance & Taxation', where: 'TANDEM College · MG University', when: '2019 — 2022' },
+]
+
+/*
+  "The system behind the work": the parts of a web system, and real paths through them, one for
+  each project above. On a computer each part is a room of the building.
+  A step is [part, text], with a third text where the mobile version needs its own.
+*/
+export const rooms = {
+  hall: { name: 'Interface', tools: 'React, Angular, Tailwind CSS' },
+  door: { name: 'Sign-in and security', tools: 'Google OAuth, roles, audit logs' },
+  stair: { name: 'API', tools: 'Django REST Framework' },
+  shop: { name: 'Server code', tools: 'Python, Django, Flask' },
+  store: { name: 'Database', tools: 'PostgreSQL, MySQL, MongoDB' },
+  gallery: { name: 'Outside services', tools: 'Firebase, WhatsApp, EmailJS' },
+  ground: { name: 'Hosting and deployment', tools: 'Linux VPS, Nginx, Vercel, Netlify, GitHub Actions' },
+}
+export const flows = [
+  {
+    id: 'keqa',
+    who: 'A shopper opens today\'s flyers',
+    project: 'Deals by KEQA',
+    steps: [
+      ['hall', 'The React web app opens the flyer page. It ships readable HTML and structured data, so search engines can read it too.'],
+      ['stair', 'It asks a Django REST API, the same one the Android and iOS apps use.'],
+      ['shop', 'Django sorts flyers by store, category and validity date. Companies add theirs from a dashboard.'],
+      ['gallery', 'Firebase sends a push alert when a new flyer lands.'],
+      ['ground', 'The web app runs on Vercel, the API on a Linux VPS behind Nginx.'],
+    ],
+  },
+  {
+    id: 'dqd',
+    who: 'A player books a console',
+    project: 'DQD Gaming',
+    steps: [
+      ['hall', 'A React app shows the consoles, pool tables and private rooms, with the hours that can be booked.'],
+      ['door', 'Sign in with Google, or book without an account. Staff have a separate area.'],
+      ['stair', 'A Django API works out the slot. Each kind of space is priced and reserved differently.'],
+      ['store', 'PostgreSQL keeps bookings, event seats and loyalty points.'],
+      ['ground', 'The frontend is on Netlify and the API has its own subdomain.'],
+    ],
+  },
+  {
+    id: 'loveland',
+    who: 'A traveller asks about Munnar',
+    project: 'Loveland Holidays',
+    steps: [
+      ['hall', 'A React and Vite site. All 20 packages, the services and the reviews live in one data file.'],
+      ['gallery', 'The enquiry leaves as a prefilled WhatsApp message, or as an email through EmailJS.'],
+      ['ground', 'It is a static build on Netlify. With no server or database to run, those rooms stay dark.', 'It is a static build on Netlify. There is no server or database to run.'],
+    ],
+  },
+  {
+    id: 'site',
+    who: 'I push a change to this site',
+    project: 'This portfolio',
+    steps: [
+      ['shop', 'A push to main starts GitHub Actions, which installs, builds and publishes the site.'],
+      ['hall', 'The page is React. The building is drawn by a small WebGL renderer written for it.', 'The page is React. The glowing core at the top is drawn by a small WebGL renderer written for it.'],
+      ['store', 'A Netlify function counts visitors. It keeps a salted hash and never the IP address.'],
+      ['ground', 'GitHub Pages serves it, with a second copy on Netlify.'],
+    ],
+  },
 ]

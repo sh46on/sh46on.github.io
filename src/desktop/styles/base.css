@@ -1,0 +1,110 @@
+@font-face { font-family: 'Special Gothic Condensed One'; src: url('/fonts/special-gothic-condensed.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Special Gothic'; src: url('/fonts/special-gothic.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Site Mono'; src: url('/fonts/mono.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+/* Stand-ins with the same proportions, so nothing moves when the real fonts arrive. */
+@font-face { font-family: 'Display Stand-in'; src: local('Arial Narrow'), local('Roboto Condensed'), local('Arial'); size-adjust: 88%; ascent-override: 104%; descent-override: 26%; }
+@font-face { font-family: 'Text Stand-in'; src: local('Arial'), local('Roboto'); size-adjust: 99%; ascent-override: 96%; descent-override: 25%; }
+
+:root {
+  --display: 'Special Gothic Condensed One', 'Display Stand-in', 'Arial Narrow', sans-serif;
+  --text: 'Special Gothic', 'Text Stand-in', system-ui, sans-serif;
+  --code: 'Site Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --ease: cubic-bezier(.22, .8, .2, 1);
+
+  /* dark concrete */
+  --wall: #1e1f20;
+  --deep: #131415;
+  --floor: #3c120b;
+  --ink: #f4eee3;
+  --soft: #c0b8ab;
+  --rule: rgb(244 238 227 / .24);
+  --sun: #f5dcae;
+  --on-sun: #20160a;
+  --brass: #d0a562;
+  --page: #1a1b1c;
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  /* pale concrete, in full daylight */
+  --wall: #a9a8a3;
+  --deep: #8f8e89;
+  --floor: #8f3b2a;
+  --ink: #15130f;
+  --soft: #1f1c17;
+  --rule: rgb(21 19 15 / .42);
+  --sun: #fdf0cf;
+  --on-sun: #20160a;
+  --brass: #573a0b;
+  --page: #dedbd3;
+  color-scheme: light;
+}
+/* The courtyard is always in evening sun, the street always at night. */
+.room--court { --ink: #1f1509; --soft: #4b3a22; --rule: rgb(31 21 9 / .34); --brass: #7a3d14; --sun: #1f1509; --on-sun: #f7e6c0; }
+.room--night { --ink: #f4eee3; --soft: #c0b8ab; --rule: rgb(244 238 227 / .24); --sun: #f5dcae; --on-sun: #20160a; --brass: #d0a562; }
+
+/* Two units: --k scales the opening room, --u the type everywhere else. */
+:root { --k: min(1vh, .508vw); --u: min(1vh, .57vw); --still: url(/building/hall-dark.webp); }
+[data-theme='light'] { --still: url(/building/hall-light.webp); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--deep); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--deep); color: var(--ink); font: 400 1rem/1.55 var(--text); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
+section:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+::selection { background: #f5dcae; color: #20160a; }
+
+.room { color: var(--ink); }
+.title { font: 400 calc(var(--u) * 9)/.92 var(--display); letter-spacing: .002em; }
+.title--small { font-size: calc(var(--u) * 5.8); line-height: .96; }
+.note { color: var(--soft); max-width: 34em; }
+.mono { font: 400 max(12px, .78em)/1.5 var(--code); letter-spacing: -.01em; }
+
+.link { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: .28em; transition: text-decoration-thickness .2s, text-underline-offset .2s; }
+.link:hover { text-decoration-thickness: 2px; text-underline-offset: .2em; }
+
+.btn {
+  --in: 0%; --lx: 0px; --ly: 0px;
+  position: relative; display: inline-flex; align-items: center; gap: .7em; min-height: 48px; padding: .7em 1.15em; isolation: isolate; overflow: clip;
+  font-weight: 560; line-height: 1.1; text-decoration: none; color: var(--ink); white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--rule); transform: translate3d(var(--lx), var(--ly), 0); transition: transform .35s var(--ease), color .2s, box-shadow .2s;
+}
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sun); transform: scaleX(0); transform-origin: var(--in) 50%; transition: transform .38s var(--ease); }
+.btn--sun { background: var(--sun); color: var(--on-sun); box-shadow: none; }
+.btn--sun::before { background: var(--ink); }
+.btn__arrow { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .3s var(--ease); }
+@media (hover: hover) {
+  .btn:hover { color: var(--on-sun); box-shadow: inset 0 0 0 1px transparent; }
+  .btn--sun:hover { color: var(--deep); }
+  .btn:hover::before { transform: scaleX(1); }
+  .btn:hover .btn__arrow { transform: translateX(3px); }
+  .btn:hover .btn__arrow--down { transform: translateY(2px); }
+  .btn:hover .btn__arrow--out { transform: translate(2px, -2px); }
+}
+.btn:active { transform: translate3d(0, 1px, 0); }
+
+.skip { position: fixed; z-index: 60; left: 16px; top: -80px; padding: 12px 18px; background: #f5dcae; color: #20160a; font-weight: 600; }
+.skip:focus { top: 16px; }
+
+/* A bell push: brass ring, dark button, lit when you reach for it. */
+.bell { transition: color .2s; }
+.bell i { width: 1.9em; height: 1.9em; border-radius: 50%; border: 2px solid var(--brass); display: grid; place-items: center; }
+.bell i::before { content: ''; width: .95em; height: .95em; border-radius: 50%; background: color-mix(in srgb, var(--brass) 55%, #000); transition: background .2s, box-shadow .2s, transform .15s; }
+.bell b { font: 400 1.5em/1 var(--display); letter-spacing: .005em; }
+.bell span { color: var(--soft); }
+.bell:hover i::before, .bell:focus-visible i::before { background: #ffe7b4; box-shadow: 0 0 16px 4px rgb(255 206 128 / .55); }
+.bell:active i::before { transform: scale(.82); }
+
+/* The route a request takes through the building. */
+.cutaway__wire { fill: none; stroke: #ffd890; stroke-width: .13; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-now > .cutaway__wire, .is-on > .cutaway__wire { stroke-dashoffset: 0; transition: stroke-dashoffset 1s cubic-bezier(.45, 0, .25, 1); }
+.cutaway__stop { fill: #ffd890; opacity: 0; }
+.is-now > .cutaway__stop, .is-on > .cutaway__stop { opacity: 1; transition: opacity .3s .8s; }
+
+.print__live i { display: inline-block; width: .5em; height: .5em; margin-right: .5em; border-radius: 50%; background: var(--brass); vertical-align: .08em; }

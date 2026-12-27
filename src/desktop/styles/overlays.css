@@ -1,0 +1,112 @@
+/* Things that lie on top of the building: the way round, a project opened up, and the photo viewer. */
+
+/* ---- the way round: a line along the bottom with the sun travelling over it, dark in both finishes ---- */
+.line { position: fixed; z-index: 20; inset: auto 0 0; color: #f4eee3; --brass: #d0a562; }
+.line a { text-decoration: none; }
+.line :focus-visible { outline-color: #f4eee3; }
+
+.line__theme i { display: block; width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+
+.line { height: max(50px, calc(var(--u) * 7.4)); display: flex; align-items: center; gap: calc(var(--u) * 5); padding: 0 calc(var(--u) * 5); font-size: clamp(13px, calc(var(--u) * 1.95), 17px); }
+.line::before { content: ''; position: absolute; inset: -60% 0 0; z-index: -1; background: linear-gradient(rgb(8 7 7 / 0), rgb(8 7 7 / .62) 55%, rgb(8 7 7 / .82)); pointer-events: none; }
+.line__me { font: 400 1.35em/1 var(--display); white-space: nowrap; }
+.line__nav { position: relative; flex: 1; align-self: stretch; }
+.line__nav ul { display: flex; justify-content: space-between; height: 100%; }
+.line__nav a { display: flex; align-items: center; height: 100%; padding: 4px 6px 0; opacity: .8; transition: opacity .2s; }
+.line__nav a:hover, .line__nav [aria-current] { opacity: 1; }
+.line__track { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(244 238 227 / .28); }
+.line__sun { position: absolute; left: -5px; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: #ffe2a8; box-shadow: 0 0 14px 3px rgb(255 205 130 / .5); will-change: transform; }
+.line__side { display: flex; align-items: center; gap: calc(var(--u) * 3.4); align-self: stretch; }
+.line__side > * { display: flex; align-items: center; height: 100%; padding-top: 4px; }
+.line__theme { gap: .5em; opacity: .86; }
+.line__theme i { width: 1em; height: 1em; border-width: 1.5px; }
+.line__theme:hover { opacity: 1; }
+.line__cv { font-weight: 600; }
+.line__cv::first-line { text-decoration: underline; text-decoration-color: #d0a562; text-underline-offset: .3em; }
+
+/* ---- dialogs ---- */
+html.is-reading { overflow: hidden; scrollbar-gutter: stable; }
+dialog { border: 0; padding: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; color: var(--ink); }
+dialog::backdrop { background: none; }
+.case__close { display: inline-flex; align-items: center; gap: .7em; min-height: 48px; font-weight: 600; }
+.case__close i { position: relative; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--brass); }
+.case__close i::before, .case__close i::after { content: ''; position: absolute; left: 6px; right: 6px; top: 12px; height: 2px; background: currentColor; transform: rotate(45deg); transition: transform .3s var(--ease); }
+.case__close i::after { transform: rotate(-45deg); }
+@media (hover: hover) { .case__close:hover i::before { transform: rotate(135deg); } .case__close:hover i::after { transform: rotate(45deg); } }
+
+/* ---- a project opened up ----
+   Two concrete doors close over the page and open on the case study, while the picture that was
+   clicked travels across in front of them. */
+.case { background: var(--page); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--brass) transparent; }
+.case::before, .case::after { content: ''; position: fixed; z-index: 2; top: 0; bottom: 0; width: 50.2%; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .1), rgb(0 0 0 / .34)), url(/building/wall.webp) 100% 0 / 344px, var(--wall-lit); background-blend-mode: normal, multiply; visibility: hidden; }
+.case::before { left: 0; transform: translateX(-101%); }
+.case::after { right: 0; transform: translateX(101%); background-position: 0 0, 0 0; background-image: linear-gradient(-90deg, rgb(0 0 0 / .1), rgb(0 0 0 / .34)), url(/building/wall.webp); }
+.case.is-in { animation: behind-doors .7s both; }
+/* opacity and not visibility, or the keyboard focus would fall out of the dialog */
+.case.is-in :is(.case__page > :not(.case__shot), figcaption) { animation: shown-late .7s both; }
+.case.is-in [data-fly] { position: relative; z-index: 3; }
+.case.is-in::before { animation: door-left .7s both; }
+.case.is-in::after { animation: door-right .7s both; }
+.case.is-turn::before { animation: door-left .74s both; }
+.case.is-turn::after { animation: door-right .74s both; }
+.case.is-out { animation: behind-doors .52s both reverse; }
+.case.is-out :is(.case__page > :not(.case__shot), figcaption) { animation: shown-late .52s both reverse; }
+.case.is-out [data-fly] { position: relative; z-index: 3; }
+.case.is-out::before { animation: door-left .52s both; }
+.case.is-out::after { animation: door-right .52s both; }
+@keyframes behind-doors { 0%, 46% { background-color: transparent; } 46.1%, 100% { background-color: var(--page); } }
+@keyframes shown-late { 0%, 46% { opacity: 0; } 46.1%, 100% { opacity: 1; } }
+@keyframes door-left { 0% { transform: translateX(-101%); visibility: visible; animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 42%, 50% { transform: none; visibility: visible; animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 100% { transform: translateX(-101%); visibility: visible; } }
+@keyframes door-right { 0% { transform: translateX(101%); visibility: visible; animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 42%, 50% { transform: none; visibility: visible; animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 100% { transform: translateX(101%); visibility: visible; } }
+
+.case__page { width: min(100%, 1360px); margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px) 40px; }
+.case__bar { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; min-height: 60px; background: var(--page); }
+.case__bar p { color: var(--soft); }
+.case__name:focus { outline: none; }
+.case__name { font: 400 clamp(3.6rem, 13.4vw, 11.5rem)/.84 var(--display); margin: clamp(10px, 2.4vw, 34px) 0 clamp(14px, 2vw, 26px); }
+.case__lead { font-size: clamp(1.15rem, 1.9vw, 1.6rem); line-height: 1.4; max-width: 34em; }
+.case__shot { margin-top: clamp(24px, 3.4vw, 48px); }
+.case__shot img { width: 100%; height: auto; display: block; background: #0c0b0a; }
+.case__shot figcaption { margin-top: .7rem; color: var(--soft); font-size: .92rem; }
+.case__cols { margin-top: clamp(34px, 5vw, 76px); display: grid; gap: 44px; }
+.case__facts dl > div { padding: .85rem 0; border-top: 1px solid var(--rule); }
+.case__facts dt { color: var(--soft); font-size: .92rem; }
+.case__facts dd { margin: .15rem 0 0; line-height: 1.45; }
+.case__facts dd ul { display: flex; flex-wrap: wrap; gap: 0 .4em; }
+.case__facts dd li:not(:last-child)::after { content: ','; }
+.case__go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem; }
+.case__part + .case__part { margin-top: clamp(28px, 3vw, 44px); }
+.case__part h3 { font: 400 clamp(1.7rem, 2.6vw, 2.5rem)/1 var(--display); }
+.case__part p, .case__part ul { margin-top: .7rem; max-width: 40em; line-height: 1.6; }
+.case__part li { padding: .6rem 0 .6rem 1.7rem; position: relative; }
+.case__part li + li { border-top: 1px solid var(--rule); }
+.case__part li::before { content: ''; position: absolute; left: 0; top: 1.42em; width: 1rem; height: 1px; background: var(--brass); }
+.case__next { display: block; width: 100%; margin-top: clamp(44px, 6vw, 90px); padding: 1.2rem 0 1.4rem; border-top: 4px solid var(--brass); }
+.case__next span { color: var(--soft); }
+.case__next b { display: block; font: 400 clamp(2.6rem, 8vw, 6.6rem)/.95 var(--display); transition: transform .4s var(--ease); }
+@media (hover: hover) { .case__next:hover b { transform: translateX(.18em); } }
+.case__page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 84px); }
+.case__bar, .case__cols, .case__next { grid-column: 1 / -1; }
+.case__top { align-self: end; }
+.case__cols { grid-template-columns: subgrid; }
+.case__facts { position: sticky; top: 84px; align-self: start; }
+.case__name { font-size: clamp(4rem, 8.6vw, 9rem); }
+
+/* ---- photos and certificates ---- */
+.viewer { background: #0d0d0d; color: #f4eee3; --ink: #f4eee3; --soft: #c0b8ab; --brass: #d0a562; display: none; grid-template-rows: minmax(0, 1fr) auto; }
+.viewer[open] { display: grid; }
+.viewer.is-in { animation: lights .4s both; }
+.viewer.is-out { animation: lights .36s both reverse; }
+@keyframes lights { from { opacity: 0; } }
+.viewer__strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.viewer__strip::-webkit-scrollbar { display: none; }
+.viewer__strip li { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; padding: clamp(12px, 3vw, 40px); }
+.viewer__strip img, .viewer__paper { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.viewer__paper { place-self: center; padding: clamp(12px, 3vw, 40px); }
+.viewer__bar { display: flex; align-items: center; gap: 1rem clamp(14px, 3vw, 40px); padding: 6px clamp(20px, 3.4vw, 48px) calc(6px + env(safe-area-inset-bottom, 0px)); min-height: 64px; }
+.viewer__bar p { flex: 1; min-width: 0; line-height: 1.3; }
+.viewer__bar b { font-weight: 600; margin-right: .5em; }
+.viewer__bar span { color: var(--soft); }
+.viewer__steps { display: flex; gap: .4rem; }
+.viewer__steps button { min-height: 48px; padding: 0 .8rem; color: #f4eee3; font-weight: 600; }
+.viewer__steps button:disabled { opacity: .35; cursor: default; }

@@ -1,0 +1,179 @@
+/*
+  The plain page: for a computer that cannot run the 3D view, or would rather not (no WebGL, a low
+  window, reduced motion). The same rooms on the same day as ordinary page sections; the floors
+  between them are the only things in 3D. Everything that moves is a CSS animation tied to
+  scrolling, so the browser runs it off the main thread. Without support for that, or with reduced
+  motion, the floors simply stay still.
+*/
+.stage :is(.slab, .flight) { display: none; }
+
+:root:not(.stage) {
+  --pad: max(5vw, calc(50vw - 660px));
+  --bar: max(50px, calc(var(--u) * 7.4));
+  --far: 80svh;    /* how far away the walls are; sets how strong the perspective is */
+  --deep-floor: 26svh;
+  --thick: 20px;
+  --glow: #ee7440; /* sunlight on the red floor */
+  scroll-padding-top: 0;
+
+  body { overflow-x: clip; font-size: clamp(15px, calc(var(--u) * 2.12), 20px); }
+  main { overflow-x: clip; padding-bottom: calc(var(--bar) - 1px); }
+
+  /* ---- rooms ---- */
+  .room { position: relative; padding: 104px var(--pad) 130px; background: linear-gradient(var(--calm, transparent), var(--calm, transparent)), url(/building/wall.webp) 50% 0 / 344px, var(--wall-lit); background-blend-mode: normal, multiply; }
+  .room::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(0 0 0 / .5), transparent 130px), linear-gradient(0deg, rgb(0 0 0 / .42), transparent 190px), var(--light, none); }
+  .room > * { position: relative; }
+  .room__head { margin-bottom: 34px; }
+  .note { margin-top: .35em; }
+
+  /* ---- floors between rooms ---- */
+  .slab { position: relative; height: var(--thick); pointer-events: none; view-timeline: --slab block; }
+  .slab__turn { position: absolute; inset: 0; z-index: 2; transform-style: preserve-3d; transform-origin: 50% 0; transform: perspective(var(--far)) matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, .2, 1, 0, 0, 0, 0, 1); }
+  .slab__turn--front { z-index: 5; }
+  .slab__floor, .slab__under { position: absolute; left: 0; right: 0; top: 0; height: var(--deep-floor); transform-origin: 50% 0; backface-visibility: hidden; overflow: hidden; }
+  .slab__floor { transform: rotateX(90deg); background: radial-gradient(90% 60% at 50% 0, rgb(255 190 140 / .16), transparent), linear-gradient(var(--floor-far), var(--floor) 45%, var(--floor-near)); }
+  .slab__under { transform: translate3d(0, var(--thick), var(--deep-floor)) rotateX(-90deg); background: linear-gradient(rgb(0 0 0 / .5), rgb(0 0 0 / .12)), url(/building/wall.webp) 50% 0 / 344px, var(--wall-lit); background-blend-mode: normal, multiply; }
+  .slab__edge { position: absolute; left: 0; right: 0; top: 0; height: var(--thick); transform: translateZ(var(--deep-floor)); background: linear-gradient(var(--floor-far) 12%, transparent 13%), linear-gradient(var(--edge), var(--edge-low)); }
+  .slab__light { position: absolute; left: 0; right: 0; top: 30%; }
+  .slab__light::before { content: attr(data-word); position: absolute; left: 50%; top: 0; transform: translateX(-50%); font: 400 13vw/1 var(--display); color: var(--glow); text-shadow: 0 0 3px var(--glow); }
+
+  /* ---- the hall: one ready-made picture, taken with the 3D view's own renderer ---- */
+  .room--hall { height: 100svh; padding: 0; }
+  .hall { height: 100%; }
+  .hall__still { position: absolute; inset: 0; background: var(--still) 50% 50% / max(100%, calc(var(--k) * 230)) auto no-repeat; }
+  .hall__go .btn:not(.btn--sun) { background: color-mix(in srgb, var(--wall) 72%, transparent); }
+
+  /* ---- the staircase ---- */
+  .job { display: grid; grid-template-columns: 6fr 5fr; column-gap: 6vw; align-items: start; }
+  .job__role { grid-column: 1; font: 400 calc(var(--u) * 9)/.92 var(--display); }
+  .job--0 .job__role { font-size: calc(var(--u) * 17); line-height: .84; }
+  .job__rail { grid-column: 1; margin: .7rem 0 0 calc(var(--pad) * -1); padding: .75rem 0 0 var(--pad); border-top: 4px solid var(--brass); }
+  .job__when { color: var(--brass); font-size: .84rem; }
+  .job__org { font-weight: 560; }
+  .job__org span::before { content: ', '; }
+  .job__current { display: inline-block; margin-top: .5rem; padding: .16em .6em .2em; background: var(--sun); color: var(--on-sun); font-size: .86rem; font-weight: 600; }
+  .job__points { grid-column: 2; grid-row: 1 / span 2; margin-top: 1rem; display: grid; gap: .7rem; max-width: 38em; }
+  .job__points li { padding-left: 1.5rem; position: relative; }
+  .job__points li::before { content: ''; position: absolute; left: 0; top: .72em; width: .8rem; height: 1px; background: var(--brass); }
+  .flight { display: block; width: 100vw; height: 132px; margin: 44px calc(var(--pad) * -1) 34px; }
+  .flight__steps { fill: var(--floor); }
+  .flight__rail { fill: none; stroke: var(--brass); stroke-width: 4px; vector-effect: non-scaling-stroke; }
+
+  /* ---- the workshop ---- */
+  .bays { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 3vw; }
+  .bay { position: relative; padding: 26px 0 40px; border-top: 1px solid var(--rule); }
+  .bay::before { content: ''; position: absolute; inset: 0 -1.5vw; background: linear-gradient(90deg, transparent, rgb(255 226 170 / .2) 24%, rgb(255 226 170 / .2) 70%, transparent), linear-gradient(rgb(255 236 200 / .3), transparent 60%); opacity: 0; pointer-events: none; }
+  .bay > * { position: relative; }
+  .bay__title { font: 400 calc(var(--u) * 4.9)/1 var(--display); min-height: 1.9em; display: flex; align-items: flex-end; }
+  .bay__note { margin-top: .3rem; font-size: .88rem; line-height: 1.35; color: var(--soft); }
+  .bay__list { padding-top: .3rem; line-height: 1.35; }
+  .bay__list li { padding: .2em 0; }
+  .ribs { display: grid; grid-template-columns: 1fr 4fr; align-items: baseline; margin-top: 44px; }
+  .ribs__title { font: 400 calc(var(--u) * 5)/1 var(--display); }
+  .ribs__list { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 18px; }
+  .ribs__list li { padding: .7rem 0 .7rem .95rem; border-left: 6px solid color-mix(in srgb, var(--wall-lit) 60%, #000); line-height: 1.25; }
+
+  /* ---- the gallery ---- */
+  .prints { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; }
+  .print__shot { display: block; width: 100%; background: #0c0b0a; padding: 4px; box-shadow: 0 14px 22px -8px rgb(0 0 0 / .6), 0 2px 3px rgb(0 0 0 / .5); }
+  .print__shot img { width: 100%; height: auto; }
+  .print__label { margin-top: 22px; }
+  .print__name { font: 400 calc(var(--u) * 4.8)/1 var(--display); }
+  .print__what { margin-top: .3rem; font-size: .95rem; line-height: 1.36; }
+  .print__stack { margin-top: .5rem; }
+  .print__go { margin-top: .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; }
+  .print__live { min-height: 44px; display: inline-flex; align-items: center; }
+  .earlier { margin-top: 110px; }
+  .tags { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 5vw; }
+  .tag { padding: 18px 0; border-top: 1px solid var(--rule); }
+  .tag__name { font: 400 1.7rem/1 var(--display); }
+  .tag__what { margin-top: .4rem; color: var(--soft); }
+  .tag__foot { margin-top: .5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .2rem 1rem; }
+
+  /* ---- the courtyard ---- */
+  .room--court { --wall-lit: #ecca84; --calm: rgb(230 192 118 / .42); padding-top: 88px; overflow: clip; }
+  .room--court::before { background: linear-gradient(rgb(90 44 8 / .5), transparent 120px), linear-gradient(0deg, rgb(90 30 10 / .55), transparent 260px), url(/building/tree.webp) -13vw 34px / 42vw no-repeat; }
+  .court { display: grid; grid-template-columns: 7fr 5fr; column-gap: 4vw; align-items: start; padding-left: 25vw; }
+  .court__text > * { max-width: 36em; }
+  .court__lead { margin-top: .5rem; font: 400 calc(var(--u) * 4.9)/1.06 var(--display); }
+  .court__body { margin-top: 1rem; display: grid; gap: .9rem; }
+  .photos { columns: 2; column-gap: 16px; }
+  .photo { break-inside: avoid; margin-bottom: 16px; }
+  .photo button { display: block; width: 100%; aspect-ratio: var(--r); background: #2a1a08; box-shadow: 0 12px 18px -8px rgb(60 26 4 / .7); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .papers { display: grid; grid-template-columns: 2fr 5fr; column-gap: 6vw; margin-top: 110px; padding-left: 25vw; }
+  .papers__certs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3vw; }
+  .papers li { margin-top: 1.05rem; }
+  .papers__name { font-weight: 600; line-height: 1.3; }
+  .papers__name span { margin-left: .6em; font-weight: 400; }
+  .papers__by { font-size: .94rem; color: var(--soft); }
+  .papers__talk { margin-top: 1.2rem; }
+  .papers__go { display: flex; gap: .5rem; margin-left: -.5rem; }
+  .papers__go .link { padding: .6rem .5rem; min-width: 46px; }
+
+  /* ---- night: the system. The drawing fills the width; the heading and the choices use the sky above its lower half. ---- */
+  .room--night { --wall-lit: #1c1d21; --calm: transparent; }
+  .room--night::before { background: linear-gradient(rgb(0 0 0 / .5), transparent 130px); }
+  .system { display: grid; grid-template: auto 1fr auto / 58fr 42fr; }
+  .system .room__head { grid-area: 1 / 2; margin-bottom: 18px; z-index: 1; }
+  .system__pick { grid-area: 2 / 2; position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 2vw; align-content: start; }
+  .system__pick button { padding: .85rem 0 .9rem; border-top: 1px solid var(--rule); line-height: 1.3; opacity: .74; }
+  .system__pick [aria-pressed='true'] { opacity: 1; border-top-color: #ffd890; box-shadow: inset 0 2px #ffd890; }
+  .system__pick b { display: block; font-weight: 600; }
+  .system__pick span { font-size: .92rem; color: var(--soft); }
+  .system__plan { grid-area: 1 / 1 / span 2 / -1; position: relative; margin-top: calc(var(--u) * 7); }
+  .cutaway { display: block; width: 100%; height: auto; overflow: visible; }
+  .system__rooms li { position: absolute; left: calc((var(--l) + 6) / 58 * 100%); top: calc((26 - var(--t)) / 31 * 100%); width: calc(var(--w) / 58 * 100%); line-height: 1.25; opacity: .5; transition: opacity .4s; }
+  .system__rooms :is(.is-on, .is-now) { opacity: 1; }
+  .system__rooms b { display: block; font-weight: 600; }
+  .system__rooms li:last-child b { display: inline; margin-right: 1em; }
+  .system__steps { grid-area: 3 / 1 / auto / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.4vw; margin-top: 6px; }
+  .system__steps li { opacity: .4; transition: opacity .5s; line-height: 1.4; }
+  .system__steps :is(.is-done, .is-now) { opacity: 1; }
+
+  /* ---- night: the front door ---- */
+  .door { display: grid; grid-template-columns: 6fr 5fr; column-gap: 7vw; }
+  .door__name { grid-column: 1; margin: -1vw 0 30px -1vw; filter: drop-shadow(0 0 5px rgb(255 190 100 / .8)) drop-shadow(0 0 22px rgb(255 160 60 / .55)); }
+  .door__name::before { content: ''; display: block; width: 45vw; height: 24.55vw; background: linear-gradient(#ffe9bd, #ffcf86); -webkit-mask: url(/building/name.webp) 0 0 / 100% 100% no-repeat; mask: url(/building/name.webp) 0 0 / 100% 100% no-repeat; }
+  .door__name span { display: none; }
+  .door__text { grid-column: 1; }
+  .door__say { margin-top: .5rem; font: 400 calc(var(--u) * 4.6)/1.08 var(--display); }
+  .door__go { margin-top: 1.3rem; display: flex; flex-wrap: wrap; gap: 10px; }
+  .bells { grid-column: 2; grid-row: 1 / span 2; border-top: 1px solid var(--rule); }
+  .bell { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .bell span { font-size: .94rem; }
+  .door__foot { grid-column: 1 / -1; margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; font-size: .9rem; color: var(--soft); }
+  .room--door { padding-bottom: 90px; }
+
+  /* the menu's sun stands over the section you are in */
+  .line__sun { display: none; }
+  .line__nav [aria-current] { position: relative; }
+  .line__nav [aria-current]::before { content: ''; position: absolute; left: 50%; top: -5px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: #ffe2a8; box-shadow: 0 0 14px 3px rgb(255 205 130 / .5); }
+
+  /* ---- everything that moves with the page ---- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .slab__turn { animation: pass linear both; animation-timeline: --slab; will-change: transform; }
+      .slab__light { animation: slide linear both; animation-timeline: --slab; }
+      .bay::before { animation: noon linear both; animation-timeline: view(); animation-range: cover 24% cover 76%; }
+    }
+  }
+}
+
+:root { --wall-lit: #393734; --floor-far: #642112; --floor-near: #260b06; --edge: #5b554b; --edge-low: #211f1c; }
+[data-theme='light'] { --wall-lit: #c9c8c2; --calm: rgb(178 177 172 / .4); --floor-far: #b0604a; --floor-near: #6d2718; --edge: #dcdad3; --edge-low: #8d8b85; }
+.room--stair { --light: linear-gradient(118deg, transparent 34%, rgb(255 212 150 / .1) 46%, rgb(255 212 150 / .03) 60%, transparent 72%); }
+.room--gallery { --light: radial-gradient(130% 34% at 60% 30%, rgb(255 190 130 / .12), transparent); }
+
+@keyframes pass {
+  from { transform: perspective(var(--far)) matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, .8125, 1, 0, 0, 0, 0, 1); }
+  to { transform: perspective(var(--far)) matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, -.46, 1, 0, 0, 0, 0, 1); }
+}
+@keyframes slide { from { transform: translateY(-22svh); } 45%, to { transform: none; } }
+@keyframes noon { 50% { opacity: 1; } }
+
+/* The section drawing, when it is drawn by the page and not by the renderer. */
+.cutaway__room { fill: #101113; stroke: #050506; stroke-width: .5; transition: fill .6s; }
+.cutaway__room[data-state='on'] { fill: #4a3620; }
+.cutaway__room[data-state='now'] { fill: #8a6232; }
+.cutaway__steps { fill: none; stroke: #8f6f42; stroke-width: .1; }

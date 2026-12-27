@@ -1,0 +1,143 @@
+/*
+  The 3D version. `stage` is set by the script in index.html, `stage-on` once the building is drawn.
+  Every .frame is one screen, painted on a wall by building/stage.js. On that wall
+  --m is a metre, and --x0 / --y0 are where the building's origin would be.
+*/
+.stage { scroll-behavior: auto; }
+.stage body { font-size: clamp(15px, calc(var(--u) * 2.16), 20px); line-height: 1.5; }
+.stage main { position: relative; height: calc((var(--length) + 1) * 100vh); z-index: 1; }
+.stage .room { position: absolute; left: 0; width: 100%; top: calc(var(--from) * 100vh); height: calc((var(--to) - var(--from)) * 100vh + 1px); }
+.stage .frame { position: fixed; inset: 0; width: 100%; height: 100vh; opacity: 0; pointer-events: none; transform-origin: 0 0; contain: layout style; }
+.stage .frame.is-here { pointer-events: auto; will-change: transform; }
+.stage .frame[data-stop='home'] { opacity: 1; }
+.stage:not(.stage-on) .frame[data-stop='home'] { pointer-events: auto; }
+.stage__canvas { position: fixed; inset: 0; width: 100%; height: 100vh; opacity: 0; transition: opacity .5s; }
+.stage-on .stage__canvas { opacity: 1; }
+.stage__veil { position: fixed; inset: 0; z-index: 2; background: #0b0b0c; opacity: 0; pointer-events: none; }
+.stage .title { font-size: calc(var(--u) * 7.6); }
+.stage .title--small { font-size: calc(var(--u) * 5.4); }
+.stage .btn { min-height: max(40px, calc(var(--u) * 5.8)); }
+
+/* a. hall */
+.stage .hall__still { position: fixed; inset: 0; background: var(--deep) center / calc(var(--k) * 230) auto no-repeat; background-image: var(--still); transition: opacity .5s .1s; }
+.stage-on .hall__still { opacity: 0; }
+.hall__still::after { content: ''; position: absolute; inset: 0; background: #0b0b0c; opacity: 0; animation: sunup 1.3s var(--ease); }
+@keyframes sunup { from { opacity: .62; } }
+/* The same in 3D and in the still. */
+.hall__name { position: absolute; left: calc(50% - var(--k) * 91.5); top: calc(50vh - var(--k) * 51.5); font: 400 calc(var(--k) * 39.6)/.75 var(--display); color: transparent; user-select: text; }
+.hall__name > span { display: block; }
+.hall__text { position: absolute; left: calc(50% - var(--k) * 91.5); top: calc(50vh + var(--k) * 14); width: calc(var(--k) * 124); }
+.hall__role { font-size: calc(var(--k) * 3.5); line-height: 1.15; }
+.hall__role b { font: 400 1.32em/1 var(--display); letter-spacing: .005em; margin-right: .12em; }
+.hall__what { margin-top: calc(var(--k) * 1.1); max-width: 41em; font-size: 1em; line-height: 1.5; color: var(--soft); }
+.hall__go { display: flex; gap: calc(var(--k) * 1.4); margin-top: calc(var(--k) * 2.4); }
+
+/* b. stair hall: everything hangs on the handrail, which passes through (--ax, --ay + .92) */
+.stage .stair__head { padding: calc(var(--u) * 6) 0 0 calc(var(--x0) + 14.1 * var(--m)); }
+.stage .stair__head .title { font-size: calc(var(--u) * 4.4); }
+.stage .stair__head .note { margin-top: .3em; }
+.stage .job { --edge: .06; --size: 9.6; --wide: 4.4; }
+.stage .job__role { position: absolute; left: calc(var(--x0) + (var(--ax) + var(--edge)) * var(--m)); bottom: calc(100vh - var(--y0) + (var(--ay) + 1.1) * var(--m)); width: calc(var(--wide) * var(--m)); font: 400 calc(var(--u) * var(--size))/.88 var(--display); }
+.stage .job__rail { position: absolute; left: calc(var(--x0) + (var(--ax) + var(--edge)) * var(--m)); top: calc(var(--y0) - (var(--ay) + .84) * var(--m)); }
+.stage .job__when { color: var(--brass); font-size: .9em; }
+.stage .job__org span::before { content: ', '; }
+.stage .job__points { position: absolute; left: calc(var(--x0) + (var(--ax) + var(--at, 5.2)) * var(--m)); top: calc(var(--y0) - (var(--ay) + 3.3) * var(--m)); width: calc(5 * var(--m)); display: grid; gap: .8em; }
+.stage .job__points li { padding-left: 1.4em; text-indent: -1.4em; }
+.stage .job__points li::before { content: ''; display: inline-block; width: .55em; height: 1px; margin-right: .85em; vertical-align: .3em; background: var(--brass); }
+.stage .job--0 { --edge: .62; --size: 17.4; --wide: 6; --at: 6.5; }
+.stage .job--0 .job__points { font-size: 1.3em; line-height: 1.4; width: calc(5.2 * var(--m)); }
+.stage .job__current { display: inline-block; margin-top: .6em; padding: .2em .6em; background: var(--sun); color: var(--on-sun); font-size: .86em; font-weight: 600; }
+
+/* c. workshop */
+.stage .shop .room__head { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.stage .bay { position: absolute; left: calc(var(--x0) + var(--l) * var(--m)); width: calc(var(--w) * var(--m)); top: calc(var(--y0) - 5.4 * var(--m)); height: calc(5.4 * var(--m)); padding-top: calc(.86 * var(--m)); }
+.stage .bay__title { font: 400 calc(var(--u) * 4.9)/.95 var(--display); min-height: 1.9em; display: flex; align-items: flex-end; }
+.stage .bay__note { margin-top: .5em; color: color-mix(in srgb, var(--ink) 88%, transparent); font-size: .92em; line-height: 1.3; min-height: 2.7em; }
+.stage .bay__list { margin-top: .9em; border-top: 1px solid var(--rule); }
+.stage .bay__list li { padding: .26em 0; line-height: 1.22; }
+.stage .bay { transition: opacity .3s; }
+.stage .bays:hover .bay:not(:hover) { opacity: .55; }
+.stage .ribs__title { position: absolute; left: calc(var(--x0) + 19.25 * var(--m)); top: calc(var(--y0) - 4.5 * var(--m)); writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); font: 400 calc(var(--u) * 3.3)/1 var(--display); }
+.stage .ribs__list li { position: absolute; left: calc(var(--x0) + var(--l) * var(--m)); bottom: calc(100vh - var(--y0) + .55 * var(--m)); writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; font-size: .95em; color: var(--soft); line-height: 1; }
+
+/* d. gallery */
+.stage .gallery .room__head, .stage .earlier .room__head { position: absolute; left: calc(50% - var(--u) * 84); top: calc(var(--y0) - 4.98 * var(--m)); }
+.stage .gallery .room__head .note, .stage .earlier .room__head .note { margin-top: .35em; }
+.stage .prints { position: absolute; left: calc(50% - var(--u) * 84); right: calc(50% - var(--u) * 84); top: calc(var(--y0) - 3.86 * var(--m)); display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 7); }
+.stage .print__shot { display: block; width: 100%; }
+.stage .print__shot { position: relative; overflow: hidden; }
+.stage .print__shot img { width: 100%; height: auto; transition: filter .3s; filter: brightness(.9); }
+/* light runs across the glass when you point at a picture */
+.stage .print__shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 38%, rgb(255 240 210 / .34) 50%, transparent 62%); transform: translateX(-100%); }
+.stage .print:hover .print__shot img { filter: none; }
+.stage .print:hover .print__shot::after { transform: translateX(100%); transition: transform .9s var(--ease); }
+.stage .print__label { margin-top: calc(var(--u) * 2.2); }
+.stage .print__name { font: 400 calc(var(--u) * 4.2)/1 var(--display); }
+.stage .print__what { margin-top: .35em; line-height: 1.35; }
+.stage .print__stack { margin-top: .5em; color: var(--soft); }
+.stage .print__go { margin-top: .85em; display: flex; align-items: center; gap: 1.4em; }
+.stage .tags { position: absolute; left: calc(50% - var(--u) * 84); width: calc(var(--u) * 138); top: calc(var(--y0) - 3.8 * var(--m)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 4.4) calc(var(--u) * 9); }
+.stage .tag { border-top: 1px solid var(--rule); padding-top: .8em; }
+.stage .tag__name { font: 400 calc(var(--u) * 3.8)/1 var(--display); }
+.stage .tag__what { margin-top: .5em; line-height: 1.42; color: var(--soft); }
+.stage .tag__foot { margin-top: .6em; display: flex; justify-content: space-between; gap: 1em; align-items: baseline; }
+
+/* e. courtyard */
+.stage .court__text { position: absolute; left: calc(var(--x0) - 14.3 * var(--m)); top: calc(var(--y0) - 4.75 * var(--m)); width: calc(6.2 * var(--m)); }
+.stage .court__lead { font: 400 calc(var(--u) * 4.1)/1.04 var(--display); margin-top: .55em; }
+.stage .court__body { columns: 2; column-gap: 2em; margin-top: 1.2em; font-size: .95em; }
+.stage .court__body p { break-inside: avoid; }
+.stage .photos { position: absolute; left: calc(var(--x0) - 7.25 * var(--m)); top: calc(var(--y0) - 4.75 * var(--m)); width: calc(3.5 * var(--m)); columns: 3; column-gap: calc(.17 * var(--m)); }
+.stage .photo { break-inside: avoid; margin-bottom: calc(.17 * var(--m)); }
+.stage .photo button { display: block; width: 100%; aspect-ratio: var(--r); }
+.stage .photo img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.86) saturate(.9); transition: filter .3s; }
+.stage .photo button:hover img { filter: none; }
+.stage .papers__school { position: absolute; left: calc(var(--x0) - 25.5 * var(--m)); top: calc(var(--y0) - 3.7 * var(--m)); width: calc(3.7 * var(--m)); }
+.stage .papers__certs { position: absolute; left: calc(var(--x0) - 19.1 * var(--m)); top: calc(var(--y0) - 4.75 * var(--m)); width: calc(6.3 * var(--m)); }
+.stage .papers__school li { margin-top: 1em; }
+.stage .papers__talk { margin-top: 1.4em; }
+.stage .papers__certs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1em 2em; margin-top: 1.1em; }
+.stage .papers__name { font-weight: 600; line-height: 1.25; }
+.stage .papers__name span { margin-left: .6em; font-weight: 400; }
+.stage .papers__by { font-size: .92em; color: var(--soft); line-height: 1.35; margin-top: .15em; }
+.stage .papers__go { display: flex; gap: 1.1em; font-size: .92em; margin-top: .15em; }
+
+/* f. the building at night */
+.stage .system__plan { display: contents; }
+.stage .cutaway { position: absolute; left: calc(var(--x0) - 6 * var(--m)); top: calc(var(--y0) - 26 * var(--m)); width: calc(58 * var(--m)); height: calc(31 * var(--m)); pointer-events: none; }
+.stage .cutaway__room, .stage .cutaway__steps { display: none; }
+.stage .system .room__head, .stage .system__pick { position: absolute; left: calc(var(--x0) + 38.9 * var(--m)); right: calc(var(--u) * 5); }
+.stage .system .room__head { top: calc(var(--u) * 5.4); }
+.stage .system .title { font-size: min(calc(var(--u) * 6.6), 3.4vw); white-space: nowrap; }
+.stage .system .note { margin-top: .3em; }
+.stage .system__pick { top: calc(var(--u) * 18.6); display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(var(--u) * 3); }
+.stage .system__pick button { position: relative; padding: .55em 0 .6em; border-top: 1px solid var(--rule); line-height: 1.25; opacity: .72; transition: opacity .2s; }
+.stage .system__pick button::before { content: ''; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--sun); transform: scaleX(0); transform-origin: 0 0; transition: transform .5s var(--ease); }
+.stage .system__pick button:hover, .stage .system__pick [aria-pressed='true'] { opacity: 1; }
+.stage .system__pick [aria-pressed='true']::before { transform: none; }
+.stage .system__pick b { font-weight: 600; }
+.stage .system__pick span { display: block; font-size: .88em; color: var(--soft); }
+.stage .system__steps { position: absolute; left: calc(var(--x0) - 2.2 * var(--m)); right: calc(var(--u) * 5); top: calc(var(--y0) + 2.5 * var(--m)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(var(--u) * 3.4); }
+.stage .system__steps li { max-width: 27em; opacity: .34; transition: opacity .5s; line-height: 1.32; font-size: .92em; }
+.stage .system__steps .is-done { opacity: .82; }
+.stage .system__steps .is-now { opacity: 1; }
+.stage .system__rooms li { position: absolute; left: calc(var(--x0) + var(--l) * var(--m)); top: calc(var(--y0) - var(--t) * var(--m)); width: calc(var(--w) * var(--m)); line-height: 1.25; opacity: .5; transition: opacity .4s; }
+.stage .system__rooms .is-on, .stage .system__rooms .is-now { opacity: 1; }
+.stage .system__rooms b { display: block; font-weight: 600; }
+.stage .system__rooms li:last-child b { display: inline; margin-right: 1em; }
+
+/* g. front door */
+.stage .door__name { display: none; }
+.stage .door__text { position: absolute; left: calc(var(--x0) - 2.7 * var(--m)); top: calc(var(--y0) - 17.6 * var(--m)); width: calc(7.4 * var(--m)); }
+.stage .door__say { font: 400 calc(var(--u) * 4.4)/1.05 var(--display); margin-top: .5em; }
+.stage .door__go { display: flex; gap: 1em; margin-top: 1.4em; }
+.stage .bells { position: absolute; left: calc(var(--x0) + 6.6 * var(--m)); top: calc(var(--y0) - 21.5 * var(--m)); width: calc(6.6 * var(--m)); }
+.stage .bell { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1em; padding: calc(var(--u) * 1.25) 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+.stage .door__foot { position: absolute; left: calc(var(--x0) + 6.6 * var(--m)); bottom: calc(var(--u) * 12); display: flex; gap: 2em; font-size: .9em; color: var(--soft); }
+
+/* Nearly square windows: the walls are narrower, so text on them wraps more and needs the height back. */
+@media (max-aspect-ratio: 3/2) {
+  .stage .system__pick { top: calc(var(--u) * 14 + 3.9em); }
+  .stage .papers { font-size: max(13.5px, calc(var(--u) * 2)); }
+  .stage .papers__certs ul { gap: .7em 1.6em; margin-top: .8em; }
+}
