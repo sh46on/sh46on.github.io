@@ -73,6 +73,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Whatever the keyboard moves to stays clear of the two bars. Links to a section still go to its very top. */
+html { scroll-padding: 76px 0 104px; }
+main > *, .footer { scroll-margin-top: -76px; }
 body {
   margin: 0; overflow-x: clip;
   background: var(--bg); color: var(--ink);
@@ -94,6 +97,8 @@ section:focus { outline: 0; }
 
 .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 var(--gutter); }
 .accent { color: var(--accent-text); }
+[data-word]::before { content: attr(data-word); } /* words that are only a pattern */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: 12px; top: 12px; z-index: 130; padding: 12px 18px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; transform: translateY(-200%); }
 .skip:focus { transform: none; }
 
@@ -115,6 +120,15 @@ section:focus { outline: 0; }
   content: ''; position: absolute; inset: 0;
   background: radial-gradient(var(--grid-line) 1.1px, transparent 1.3px) 0 0 / 26px 26px;
   -webkit-mask-image: radial-gradient(120% 70% at 50% 0%, #000 10%, transparent 75%); mask-image: radial-gradient(120% 70% at 50% 0%, #000 10%, transparent 75%);
+}
+
+/* Parts of the page that are far from the screen cost nothing. On a first visit (.early) that also
+   holds before they have been laid out, so the first screen is up sooner; motion.js then adds them one
+   by one. After that (.lazy) they keep their real height while they are left out.
+   Safari is left out: this is untested there, and iPhones are quick enough. */
+@supports not (font: -apple-system-body) {
+  main > *, .footer { contain-intrinsic-size: auto 1100px; }
+  .early main > :nth-child(n + 3):not([data-laid]), .early .footer:not([data-laid]), .lazy main > *, .lazy .footer { content-visibility: auto; }
 }
 
 /* ---- small shared pieces ---- */

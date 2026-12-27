@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon, Monogram } from './Icons'
 import { decodeMono } from './motion'
 import { dock, profile, resume } from '../data'
-import { calm, useSpy, useTheme } from '../hooks'
+import { calm, onScroll, useSpy, useTheme } from '../hooks'
 
 const YEAR = new Date().getFullYear()
 
@@ -83,10 +83,13 @@ export default function Bars() {
     document.fonts.ready.then(() => box.current && measure())
   }, [])
 
-  // The line under the name is a path to the section on screen, decoded anew each time it changes.
+  // The line under the name is a path to the section on screen, decoded anew each time it changes
+  // while the bar is there to be seen.
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    return decodeMono(path.current, `~/${dock[now].label.toLowerCase()}`)
+    const text = `~/${dock[now].label.toLowerCase()}`
+    if (!('tuck' in box.current.dataset)) return decodeMono(path.current, text)
+    path.current.textContent = text
   }, [now])
 
   // Both bars slide away while you read on, and come back as soon as you scroll up, and at the end.
@@ -96,26 +99,25 @@ export default function Bars() {
     const tuck = (yes) => bars.toggleAttribute('data-tuck', yes)
     const seen = new IntersectionObserver(([e]) => { end = e.isIntersecting; if (end) tuck(false) })
     seen.observe(document.querySelector('.statusline'))
-    const move = () => {
-      const y = window.scrollY, d = y - last
+    const stop = onScroll((y) => {
+      const d = y - last
       if (Math.abs(d) < 6) return
       last = y
       tuck(d > 0 && y > 320 && !end)
-    }
-    window.addEventListener('scroll', move, { passive: true })
-    return () => { seen.disconnect(); window.removeEventListener('scroll', move) }
+    })
+    return () => { seen.disconnect(); stop() }
   }, [])
 
   return (
     <div className="bars" ref={box}>
       <i className="progress" aria-hidden="true" />
       <header className="mbar">
-        <a href="#home" className="brand" aria-label="Sharon Varghese, back to top">
+        <a href="#home" className="brand">
           <Monogram size={36} />
-          <span className="brand__text"><b>Sharon Varghese</b><small ref={path} aria-hidden="true">~/home</small></span>
+          <span className="brand__text"><b>Sharon Varghese<span className="sr">, back to top</span></b><small ref={path} aria-hidden="true">~/home</small></span>
         </a>
         <div className="mbar__right">
-          <a className="tbtn tbtn--cv" href={resume} download aria-label="Download résumé (PDF)">CV<Icon name="download" size={15} strokeWidth={2} /></a>
+          <a className="tbtn tbtn--cv" href={resume} download>CV<span className="sr">, download my résumé as a PDF</span><Icon name="download" size={15} strokeWidth={2} /></a>
           <ThemeToggle />
         </div>
       </header>

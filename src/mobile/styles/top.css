@@ -59,6 +59,7 @@
 .mbar, .dock { transition: transform 0.45s var(--ease); }
 [data-tuck] .mbar { transform: translateY(-102%); }
 [data-tuck] .dock { transform: translateY(calc(100% + 30px)); }
+[data-tuck] .dock__label, [data-tuck] .dock__bg { transition: none; } /* nobody sees it */
 .bars:focus-within .mbar, .bars:focus-within .dock { transform: none; }
 @media (max-width: 380px) { .dock { --item: 40px; } }
 @media (max-width: 340px) { .dock { --item: 36px; } }
@@ -224,4 +225,16 @@
   .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); column-gap: 40px; align-items: center; }
   .hero__name { font-size: min(8.4vw, 5.9rem); }
   .hero__stage { --w: min(41vw, 460px); grid-area: 1 / 2 / 3 / 3; height: 540px; }
+}
+/* A phone held sideways: words on the left, the portrait on the right, everything clear of the dock. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .hero { padding: 78px 0 40px; }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); column-gap: 24px; align-items: start; }
+  .hero__name { margin-top: 12px; font-size: min(9vw, 18.5vh); }
+  .hero__type { min-height: 34px; margin-top: 10px; font-size: 12px; }
+  .hero__stage { --w: min(38vw, 340px); grid-area: 1 / 2 / 3 / 3; height: calc(100vh - 84px); min-height: 0; margin: 0 auto; }
+  .portrait { width: auto; height: 100%; bottom: 0; }
+  .badge { width: 88px; height: 88px; }
+  .badge__core { width: 32px; height: 32px; }
+  .hud, .plate { display: none; }
 }

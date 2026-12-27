@@ -30,8 +30,8 @@
 .trace__pick button { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 84px; padding: 12px; border-radius: 12px; text-align: left; background: #121212; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color 0.3s; }
 .trace__pick b { font-weight: 600; font-size: 14px; line-height: 1.25; letter-spacing: -0.02em; }
 .trace__pick small { font-family: var(--f-mono); font-size: 11px; line-height: 1.3; color: var(--ink-2); }
+.trace__pick [aria-pressed='true'], .trace__pick [aria-pressed='true'] small { color: var(--accent-ink); }
 .trace__pick [aria-pressed='true'] { background: var(--accent); box-shadow: none; }
-.trace__pick [aria-pressed='true'] small { color: #fff; }
 .trace__way { margin-top: 28px; }
 .trace__way li { position: relative; padding: 0 0 26px 58px; }
 .trace__way li:last-child { padding-bottom: 0; }

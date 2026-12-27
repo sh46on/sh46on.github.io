@@ -34,7 +34,7 @@
   --rule: rgb(21 19 15 / .42);
   --sun: #fdf0cf;
   --on-sun: #20160a;
-  --brass: #573a0b;
+  --brass: #432d05;
   --page: #dedbd3;
   color-scheme: light;
 }
@@ -67,6 +67,7 @@ section:focus { outline: none; }
 .mono { font: 400 max(12px, .78em)/1.5 var(--code); letter-spacing: -.01em; }
 
 .link { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: .28em; transition: text-decoration-thickness .2s, text-underline-offset .2s; }
+.door__foot .link { padding: .2em 0; }
 .link:hover { text-decoration-thickness: 2px; text-underline-offset: .2em; }
 
 .btn {

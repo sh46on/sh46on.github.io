@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { startTransition, useCallback, useEffect, useState } from 'react'
 import './index.css'
 import Nav from './ui/Nav'
 import Slab from './ui/Slab'
@@ -44,7 +44,7 @@ export default function App() {
   }, [])
 
   const next = useCallback((project) => open(project, document.querySelector(`[data-print="${project.id}"]`)), [open])
-  const view = useCallback((item, from) => setViewing({ item, from }), [])
+  const view = useCallback((item, from) => startTransition(() => setViewing({ item, from })), [])
   const closeView = useCallback(() => setViewing(null), [])
 
   return (

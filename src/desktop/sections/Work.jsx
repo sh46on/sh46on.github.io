@@ -15,7 +15,7 @@ function Print({ p, onOpen }) {
         <p className="print__stack mono">{p.stack.slice(0, 3).join(' / ')}</p>
         <div className="print__go">
           <Button onClick={open} aria-haspopup="dialog" aria-label={`Read more about ${p.name}`}>Read more</Button>
-          <a className="link print__live" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.domain} in a new tab`}><i aria-hidden="true" />Live site</a>
+          <a className="link print__live" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Live site: ${p.domain}, opens in a new tab`}><i aria-hidden="true" />Live site</a>
         </div>
       </div>
     </li>
@@ -44,7 +44,7 @@ export default function Work({ onOpen }) {
               <p className="tag__what">{b.desc}</p>
               <p className="tag__foot">
                 <span className="mono">{b.tags.join(' / ')}</span>
-                {b.repo && <a className="link" href={b.repo} target="_blank" rel="noopener noreferrer" aria-label={`${b.name} on GitHub`}>Code on GitHub</a>}
+                {b.repo && <a className="link" href={b.repo} target="_blank" rel="noopener noreferrer" aria-label={`Code on GitHub: ${b.name}`}>Code on GitHub</a>}
               </p>
             </li>
           ))}

@@ -6,7 +6,7 @@ import { calm } from '../hooks'
 import { srcSet } from '../img'
 import { two } from './text'
 
-const story = 'I started out servicing fire-alarm panels in Abu Dhabi — systems people trust with their lives, so they can never fail quietly. Today I write software with the same mindset: interfaces that feel effortless, APIs that stay honest, and queries that come back in milliseconds instead of seconds.'.split(' ')
+const story = 'I started out servicing fire-alarm panels in Abu Dhabi — systems people trust with their lives, so they can never fail quietly. Today I write software with the same mindset: interfaces that feel effortless, APIs that stay honest, and queries that come back in milliseconds instead of seconds.'.match(/(\S+\s*){1,3}/g) // three words at a time
 
 export function About() {
   return (
@@ -16,7 +16,7 @@ export function About() {
         <div className="about__grid">
           <div>
             {/* The words light up as you read down (see .story in sections.css). */}
-            <p className="story" style={{ '--n': story.length }}>{story.map((w, i) => <span key={i} style={{ '--i': i }}>{w} </span>)}</p>
+            <p className="story" style={{ '--n': story.length }}>{story.map((w, i) => <span key={i} style={{ '--i': i }}>{w}</span>)}</p>
             <div className="about__body" data-in="up">
               <p>
                 I&apos;m Sharon K Varghese, a Software Engineer at Quest Innovative Solutions in Kochi. I joined
@@ -43,7 +43,7 @@ export function About() {
               <p className="stat__head"><span className="accent">{two(i + 1)}</span><span className="stat__tag">{s.tag}</span></p>
               <p className="stat__value"><b><Counter to={s.value} /></b><span>{s.suffix}</span></p>
               <div className="stat__foot">
-                <span className="dots" aria-hidden="true">{Array.from({ length: s.dots[0] }, (_, k) => <i key={k} className={k < s.dots[1] ? 'on' : undefined} style={{ '--i': k }} />)}</span>
+                <span className="dots" aria-hidden="true"><span>{Array.from({ length: s.dots[0] }, (_, k) => <i key={k} className={k < s.dots[1] ? 'on' : undefined} />)}</span></span>
                 <p>{s.label}</p>
               </div>
             </li>
@@ -114,7 +114,7 @@ export function Gallery() {
                 <figure className="photo" style={{ '--deep': Math.min(depth, 3), '--lean': depth ? `${lean[i % lean.length]}deg` : '0deg', opacity: depth > 3 ? 0 : 1 }}>
                   {f.tape && <i className="photo__tape" />}
                   {/* only the prints near the top are loaded */}
-                  <div className="photo__img">{i < count + 4 && <img src={f.src} srcSet={srcSet(f.src)} sizes="(max-width: 639px) 76vw, 420px" alt={`Sharon Varghese — ${f.caption}`} style={{ objectPosition: f.pos }} loading="lazy" decoding="async" draggable={false} />}</div>
+                  <div className="photo__img">{i < count + 4 && <img src={f.print ?? f.src} width="800" height="1000" alt={`Sharon Varghese — ${f.caption}`} loading="lazy" decoding="async" draggable={false} />}</div>
                   <figcaption><span>{two(i + 1)}</span>{f.caption}</figcaption>
                 </figure>
               </div>

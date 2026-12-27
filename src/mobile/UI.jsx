@@ -54,10 +54,11 @@ export function Counter({ to }) {
     const el = ref.current, box = el.closest('[data-in]')
     let id
     const run = () => {
-      const from = performance.now()
+      const from = performance.now(), digits = el.firstChild
+      let last = 0
       const tick = (t) => {
-        const p = Math.min(1, Math.max(0, (t - from) / 1500))
-        el.textContent = Math.round(to * (1 - (1 - p) ** 4))
+        const p = Math.min(1, Math.max(0, (t - from) / 1500)), n = String(Math.round(to * (1 - (1 - p) ** 4)))
+        if (digits.data !== n && (p === 1 || t - last > 45)) { digits.data = n; last = t } // twenty times a second is plenty
         if (p < 1) id = requestAnimationFrame(tick)
       }
       id = requestAnimationFrame(tick)

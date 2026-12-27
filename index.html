@@ -166,6 +166,9 @@
         if (pc) html.classList.add('swap')
         if (stage) html.classList.add('stage')
         if (!pc && first && !calm && !location.hash) html.classList.add('boot')
+        // A phone starting at the top lays out only the first screen before it shows (mobile/motion.js adds the rest).
+        var nav = performance.getEntriesByType('navigation')[0]
+        if (!pc && !location.hash && nav && nav.type === 'navigate') html.classList.add('early')
         document.querySelector('meta[name="theme-color"]').content = (pc ? { dark: '#1b1a19', light: '#6f6f6b' } : { dark: '#060606', light: '#fafafa' })[theme]
 
         function early(rel, href, as) {

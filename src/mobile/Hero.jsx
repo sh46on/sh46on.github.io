@@ -3,7 +3,7 @@ import { Btn, Typer } from './UI'
 import { Icon, Monogram } from './Icons'
 import { decodeName, useRest } from './motion'
 import { marquee, profile, resume } from '../data'
-import { calm } from '../hooks'
+import { calm, painted } from '../hooks'
 
 const words = ['react', 'angular', 'django', 'python', 'rest-apis', 'postgresql']
 const chips = ['<React />', '{ django }', '@angular', 'python', 'SELECT *']
@@ -14,7 +14,8 @@ const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 3]
 const RING = 2 * Math.PI * 45
 function Badge() {
   return (
-    <a href="#work" className="badge" aria-label="Go to selected work">
+    <a href="#work" className="badge">
+      <span className="sr">Go to selected work</span>
       <svg viewBox="0 0 120 120" className="badge__ring loop" aria-hidden="true">
         <path id="ring" fill="none" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1 -90 0" />
         <text>
@@ -50,15 +51,11 @@ export default function Hero() {
   const [on, setOn] = useState(false)
   useRest(ref, useCallback((seen) => setOn(seen), []))
 
-  // The core behind the portrait is 3D. It comes in its own file once the page has settled.
+  // The core behind the portrait is 3D. It comes in its own file once the page is up.
   useEffect(() => {
     let stop, gone = false
-    const later = window.requestIdleCallback ?? ((f) => setTimeout(f, 300))
-    const cancel = window.cancelIdleCallback ?? clearTimeout
-    const id = later(() => {
-      import('./orb').then(({ startOrb }) => { if (!gone) stop = startOrb(core.current, { still: calm() }) }).catch(() => {})
-    }, { timeout: 2500 })
-    return () => { gone = true; cancel(id); stop?.() }
+    painted().then(() => import('./orb')).then(({ startOrb }) => { if (!gone) stop = startOrb(core.current, { still: calm() }) }).catch(() => {})
+    return () => { gone = true; stop?.() }
   }, [])
 
   // On the first visit the name decodes itself while the boot screen slides away.
@@ -100,7 +97,7 @@ export default function Hero() {
           <div className="portrait">
             <div className="portrait__open"><div className="portrait__hold">
               <picture>
-                <source media="(min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine)" srcSet="data:," />
+                <source media="(min-width: 900px) and (min-aspect-ratio: 5/4) and (hover: hover) and (pointer: fine)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" />
                 <img
                   src="/img/hero-red.webp" srcSet="/img/hero-red-560.webp 560w, /img/hero-red.webp 840w" sizes="(max-width: 639px) 104vw, 560px"
                   width="840" height="899" fetchPriority="high" alt="Sharon K Varghese, Software Engineer in Kochi"
@@ -138,13 +135,15 @@ export default function Hero() {
   )
 }
 
+// The second row is the first one again as a pattern, so its words are drawn by CSS.
 function Row({ items, turn }) {
+  const real = turn === 'a'
   return (
-    <div className={`marquee marquee--${turn}`} aria-hidden={turn === 'b' ? 'true' : undefined}>
+    <div className={`marquee marquee--${turn}`} aria-hidden={real ? undefined : 'true'}>
       <div className="marquee__drift">
         <div className="marquee__track loop">
           {[0, 1].map((k) => (
-            <ul key={k} aria-hidden={k ? 'true' : undefined}>{items.map((t) => <li key={t}>{t}<i aria-hidden="true">/</i></li>)}</ul>
+            <ul key={k} aria-hidden={k ? 'true' : undefined}>{items.map((t) => <li key={t} data-word={real ? undefined : t}>{real && t}<i aria-hidden="true">/</i></li>)}</ul>
           ))}
         </div>
       </div>
@@ -158,7 +157,7 @@ export function Marquee() {
   return (
     <div className="marquees" ref={ref} role="group" aria-label="Technologies I work with">
       <Row items={marquee} turn="a" />
-      <Row items={marquee.toReversed()} turn="b" />
+      <Row items={[...marquee].reverse()} turn="b" />
     </div>
   )
 }

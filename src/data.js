@@ -192,15 +192,16 @@ export const projects = [
   },
 ]
 
+// `print` is the same photo cropped to 4:5 (800 x 1000) for the pile on phones.
 export const gallery = [
-  { src: '/img/park-2.webp', ratio: '3 / 2', caption: 'Slow mornings' },
-  { src: '/img/street.webp', ratio: '3 / 4', caption: 'After hours', pos: '50% 40%', tape: true },
-  { src: '/img/park-1.webp', ratio: '3 / 2', caption: 'Between commits', tape: true },
-  { src: '/img/mural.webp', ratio: '3 / 4', caption: 'Painted backdrops', pos: '30% 45%' },
+  { src: '/img/park-2.webp', print: '/img/pile/park-2.webp', ratio: '3 / 2', caption: 'Slow mornings' },
+  { src: '/img/street.webp', print: '/img/pile/street.webp', ratio: '3 / 4', caption: 'After hours', pos: '50% 40%', tape: true },
+  { src: '/img/park-1.webp', print: '/img/pile/park-1.webp', ratio: '3 / 2', caption: 'Between commits', tape: true },
+  { src: '/img/mural.webp', print: '/img/pile/mural.webp', ratio: '3 / 4', caption: 'Painted backdrops', pos: '30% 45%' },
   { src: '/img/selfie.webp', ratio: '4 / 5', caption: 'Weekend mode' },
-  { src: '/img/night.webp', ratio: '3 / 4', caption: 'City lights', pos: '50% 70%', tape: true },
-  { src: '/img/park-4.webp', ratio: '4 / 5', caption: 'Thinking it through', pos: '42% 50%' },
-  { src: '/img/stairs.webp', ratio: '3 / 4', caption: 'Taking the stairs', tape: true },
+  { src: '/img/night.webp', print: '/img/pile/night.webp', ratio: '3 / 4', caption: 'City lights', pos: '50% 70%', tape: true },
+  { src: '/img/park-4.webp', print: '/img/pile/park-4.webp', ratio: '4 / 5', caption: 'Thinking it through', pos: '42% 50%' },
+  { src: '/img/stairs.webp', print: '/img/pile/stairs.webp', ratio: '3 / 4', caption: 'Taking the stairs', tape: true },
 ]
 
 export const experience = [

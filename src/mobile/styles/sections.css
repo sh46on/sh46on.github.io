@@ -40,11 +40,14 @@
 .stat__value > span { margin: 0.05em 0 0 0.06em; font-family: var(--f-mono); font-weight: 500; font-size: clamp(1.4rem, 6.6vw, 1.9rem); color: var(--accent-text); }
 .stat__foot { display: grid; gap: 14px; margin-top: auto; }
 .stat__foot p { min-height: 2.7em; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
-.dots { display: grid; grid-template-columns: repeat(10, 8px); gap: 3px; align-content: end; min-height: 19px; }
+.dots { display: block; width: fit-content; overflow: hidden; }
+.dots > span { display: grid; grid-template-columns: repeat(10, 8px); gap: 3px; align-content: end; min-height: 19px; }
 .dots i { width: 8px; height: 8px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line-2); }
 .dots .on { background: var(--accent); box-shadow: none; }
-.stat:not([data-wait]) .dots i { transition: transform 0.4s var(--ease) calc(0.3s + var(--i) * 0.035s); }
-.stat[data-wait] .dots i { transform: scale(0); }
+/* They switch on column by column: the window slides in while its content slides the other way. */
+.stat:not([data-wait]) .dots, .stat:not([data-wait]) .dots > span { transition: transform 0.8s steps(10) 0.3s; }
+.stat[data-wait] .dots { transform: translateX(-100%); }
+.stat[data-wait] .dots > span { transform: translateX(100%); }
 
 /* ---- photos: a pile of prints ---- */
 .gallery { padding: 72px 0; overflow: clip; }
@@ -154,7 +157,7 @@
     /* The words light up as the paragraph passes the reader's eye. */
     .story span { animation: lit linear both; animation-timeline: --story; animation-range: cover calc(12% + var(--i) / var(--n) * 46%) cover calc(20% + var(--i) / var(--n) * 46%); }
     @keyframes lit { from { opacity: var(--unlit, 0.62); } }
-    :root[data-theme='dark'] .story { --unlit: 0.46; }
+    :root[data-theme='dark'] .story { --unlit: 0.5; }
     .about__turn { animation: turn linear both; animation-timeline: --photo; }
     @keyframes turn { from { transform: rotateY(-14deg) scale(0.86); } 55% { transform: none; } to { transform: rotateY(10deg); } }
     .about__frame img { animation: zoom linear both; animation-timeline: --photo; animation-range: entry 0% contain 60%; }
@@ -181,7 +184,8 @@
   .story { font-size: clamp(1.4rem, 2.9vw, 2rem); }
   .stats { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 88px; }
   .stat__value b { font-size: clamp(2.8rem, 6.4vw, 4.4rem); }
-  .dots { grid-template-columns: repeat(auto-fill, 8px); }
+  .dots { width: auto; }
+  .dots > span { grid-template-columns: repeat(auto-fill, 8px); }
   .stat { min-height: 240px; }
 
   .gallery { padding: 100px 0; }

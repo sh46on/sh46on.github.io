@@ -52,7 +52,7 @@ export default function System({ arrived }) {
       <div className="frame system" data-stop="system" ref={box}>
         <header className="room__head">
           <h2 id="system-title" className="title">The system behind the work</h2>
-          <p className="note">Every room here does one job. Pick a visitor and follow the lights.</p>
+          <p className="note">Every room does one job. Pick a visitor and follow the lights.</p>
         </header>
         <div className="system__pick" role="group" aria-label="Choose a request to follow">
           {flows.map((f, i) => (

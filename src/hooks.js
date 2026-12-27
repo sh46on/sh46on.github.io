@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { startTransition, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { projects } from './data'
 
 // False in the page the build writes, true once it runs in a browser.
@@ -6,6 +6,13 @@ const never = () => () => {}
 export const useInBrowser = () => useSyncExternalStore(never, () => true, () => false)
 
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Once the page has been on the screen. 3D that starts earlier competes with it for the graphics chip,
+// and both come out late.
+export const painted = () => new Promise((done) => {
+  if (!window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) return done()
+  new PerformanceObserver((_, seen) => { seen.disconnect(); done() }).observe({ type: 'paint', buffered: true })
+})
 
 // Dark or light. It lives in <html data-theme>, first set by the script in index.html.
 // `bar` gives the colour of the browser's own bar on phones for each.
@@ -24,6 +31,15 @@ export function useTheme(bar) {
     try { localStorage.setItem('theme', next) } catch { /* storage blocked */ }
   }, [])
   return { theme, toggle }
+}
+
+// Calls back when the page has scrolled, between two frames. Asking for the position during a frame
+// makes the browser work out the whole layout an extra time.
+export function onScroll(call) {
+  let due = 0
+  const later = () => { due ||= setTimeout(() => { due = 0; call(window.scrollY) }) }
+  window.addEventListener('scroll', later, { passive: true })
+  return () => { clearTimeout(due); window.removeEventListener('scroll', later) }
 }
 
 // Which section is on screen.
@@ -54,7 +70,8 @@ export function useReading() {
     window.addEventListener('popstate', read)
     return () => window.removeEventListener('popstate', read)
   }, [])
-  const open = useCallback((project, from) => setReading({ project, from }), [])
+  // as a transition, so that the button can show it was pressed before the case study is put together
+  const open = useCallback((project, from) => startTransition(() => setReading({ project, from })), [])
   const close = useCallback(() => setReading(null), [])
   return [reading, open, close]
 }

@@ -26,11 +26,14 @@
 /* The same in 3D and in the still. */
 .hall__name { position: absolute; left: calc(50% - var(--k) * 91.5); top: calc(50vh - var(--k) * 51.5); font: 400 calc(var(--k) * 39.6)/.75 var(--display); color: transparent; user-select: text; }
 .hall__name > span { display: block; }
-.hall__text { position: absolute; left: calc(50% - var(--k) * 91.5); top: calc(50vh + var(--k) * 14); width: calc(var(--k) * 124); }
+.hall__text { position: absolute; left: calc(50% - var(--k) * 91.5); top: calc(50vh + var(--k) * 14); width: calc(var(--k) * 124); isolation: isolate; }
 .hall__role { font-size: calc(var(--k) * 3.5); line-height: 1.15; }
 .hall__role b { font: 400 1.32em/1 var(--display); letter-spacing: .005em; margin-right: .12em; }
 .hall__what { margin-top: calc(var(--k) * 1.1); max-width: 41em; font-size: 1em; line-height: 1.5; color: var(--soft); }
 .hall__go { display: flex; gap: calc(var(--k) * 1.4); margin-top: calc(var(--k) * 2.4); }
+.hall__go .btn:not(.btn--sun) { background: color-mix(in srgb, var(--wall) 72%, transparent); }
+/* In daylight the wall here is a middle grey, too dark for dark text. A pale wash behind the words lifts it. */
+[data-theme='light'] .hall__text::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--k) * -5) calc(var(--k) * -14) calc(var(--k) * -6); background: radial-gradient(closest-side, rgb(222 220 212 / .34), rgb(222 220 212 / .26) 55%, transparent); }
 
 /* b. stair hall: everything hangs on the handrail, which passes through (--ax, --ay + .92) */
 .stage .stair__head { padding: calc(var(--u) * 6) 0 0 calc(var(--x0) + 14.1 * var(--m)); }
@@ -55,10 +58,13 @@
 .stage .bay__note { margin-top: .5em; color: color-mix(in srgb, var(--ink) 88%, transparent); font-size: .92em; line-height: 1.3; min-height: 2.7em; }
 .stage .bay__list { margin-top: .9em; border-top: 1px solid var(--rule); }
 .stage .bay__list li { padding: .26em 0; line-height: 1.22; }
+@media (max-aspect-ratio: 3/2) { .stage .bay__list li { padding: .13em 0; } } /* or the longest list would run onto the floor */
 .stage .bay { transition: opacity .3s; }
 .stage .bays:hover .bay:not(:hover) { opacity: .55; }
 .stage .ribs__title { position: absolute; left: calc(var(--x0) + 19.25 * var(--m)); top: calc(var(--y0) - 4.5 * var(--m)); writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); font: 400 calc(var(--u) * 3.3)/1 var(--display); }
 .stage .ribs__list li { position: absolute; left: calc(var(--x0) + var(--l) * var(--m)); bottom: calc(100vh - var(--y0) + .55 * var(--m)); writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; font-size: .95em; color: var(--soft); line-height: 1; }
+/* The first and the last rib stand in the shade, in daylight too. */
+[data-theme='light'].stage :is(.ribs__title, .ribs__list li:first-child, .ribs__list li:last-child) { color: #f4eee3; }
 
 /* d. gallery */
 .stage .gallery .room__head, .stage .earlier .room__head { position: absolute; left: calc(50% - var(--u) * 84); top: calc(var(--y0) - 4.98 * var(--m)); }
@@ -118,13 +124,16 @@
 .stage .system__pick b { font-weight: 600; }
 .stage .system__pick span { display: block; font-size: .88em; color: var(--soft); }
 .stage .system__steps { position: absolute; left: calc(var(--x0) - 2.2 * var(--m)); right: calc(var(--u) * 5); top: calc(var(--y0) + 2.5 * var(--m)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(var(--u) * 3.4); }
-.stage .system__steps li { max-width: 27em; opacity: .34; transition: opacity .5s; line-height: 1.32; font-size: .92em; }
+.stage .system__steps li { max-width: 27em; opacity: .55; transition: opacity .5s; line-height: 1.32; font-size: .92em; }
 .stage .system__steps .is-done { opacity: .82; }
 .stage .system__steps .is-now { opacity: 1; }
-.stage .system__rooms li { position: absolute; left: calc(var(--x0) + var(--l) * var(--m)); top: calc(var(--y0) - var(--t) * var(--m)); width: calc(var(--w) * var(--m)); line-height: 1.25; opacity: .5; transition: opacity .4s; }
+.stage .system__rooms li { position: absolute; left: calc(var(--x0) + var(--l) * var(--m)); top: calc(var(--y0) - var(--t) * var(--m)); width: calc(var(--w) * var(--m)); line-height: 1.25; opacity: .76; transition: opacity .4s; }
+/* A soft shade behind each label keeps it readable once the light in its room is on. */
+.stage .system__rooms li:not(:last-child)::before { content: ''; position: absolute; z-index: -1; inset: -.5em -1.1em; background: rgb(14 11 8 / .5); filter: blur(.7em); }
 .stage .system__rooms .is-on, .stage .system__rooms .is-now { opacity: 1; }
 .stage .system__rooms b { display: block; font-weight: 600; }
 .stage .system__rooms li:last-child b { display: inline; margin-right: 1em; }
+@media (max-height: 700px) { .stage .system__steps { top: calc(var(--y0) + 1.9 * var(--m)); line-height: 1.25; } .stage .system__steps li { line-height: inherit; } }
 
 /* g. front door */
 .stage .door__name { display: none; }

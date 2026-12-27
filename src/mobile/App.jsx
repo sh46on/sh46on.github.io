@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { startTransition, Suspense, useCallback, useState } from 'react'
 import './index.css'
 import Bars, { Loader } from './Bars'
 import Hero, { Marquee } from './Hero'
@@ -14,7 +14,7 @@ export default function App() {
   const [reading, open, close] = useReading()
   const [paper, setPaper] = useState(null) // { cert, from }
   useReveals()
-  const show = useCallback((cert, from) => setPaper({ cert, from }), [])
+  const show = useCallback((cert, from) => startTransition(() => setPaper({ cert, from })), [])
   const hide = useCallback(() => setPaper(null), [])
   return (
     <>
@@ -25,17 +25,18 @@ export default function App() {
       <main>
         <Hero />
         <Marquee />
-        <Build />
-        <Work onOpen={open} />
-        <About />
-        <Gallery />
-        <Journey />
-        <Toolkit />
-        <Earlier />
-        <Learning onCert={show} />
-        <Contact />
+        {/* Each Suspense comes to life in a turn of its own, so a tap never has to wait for the whole page. */}
+        <Suspense><Build /></Suspense>
+        <Suspense><Work onOpen={open} /></Suspense>
+        <Suspense><About /></Suspense>
+        <Suspense><Gallery /></Suspense>
+        <Suspense><Journey /></Suspense>
+        <Suspense><Toolkit /></Suspense>
+        <Suspense><Earlier /></Suspense>
+        <Suspense><Learning onCert={show} /></Suspense>
+        <Suspense><Contact /></Suspense>
       </main>
-      <Footer />
+      <Suspense><Footer /></Suspense>
       {reading && <CaseStudy {...reading} onClosed={close} />}
       {paper && <Certificate {...paper} onClosed={hide} />}
     </>

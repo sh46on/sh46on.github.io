@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { painted } from '../hooks'
 import { FITS } from '../version'
 
 // Loads and runs the 3D building when <html class="stage"> marks this computer as able to show it.
@@ -9,8 +10,8 @@ export function useStage(onSection) {
     let stage, gone = false
     const pale = () => (root.dataset.theme === 'light' ? 1 : 0)
     const plain = () => { root.classList.remove('stage', 'stage-on'); window.__stage = undefined }
-    import('./building/stage')
-      .then(({ startStage }) => (gone ? null : startStage({ pale: pale(), onSection })))
+    Promise.all([import('./building/stage'), painted()])
+      .then(([{ startStage }]) => (gone ? null : startStage({ pale: pale(), onSection })))
       .then((s) => {
         if (gone) return s?.stop()
         if (!s) return plain()

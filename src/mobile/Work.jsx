@@ -30,7 +30,7 @@ export function Work({ onOpen }) {
                 <button type="button" className="more" onClick={(e) => onOpen(p, e.currentTarget.closest('li').querySelector('.card__shot'))} aria-haspopup="dialog" aria-label={`Read more about ${p.name}`}>
                   Read more<Icon name="plus" size={15} strokeWidth={2.2} />
                 </button>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.domain} in a new tab`}><i className="dot" />Live site<Icon name="arrow" size={14} strokeWidth={2} /></a>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Live site: ${p.domain}, opens in a new tab`}><i className="dot" />Live site<Icon name="arrow" size={14} strokeWidth={2} /></a>
               </div>
             </li>
           ))}

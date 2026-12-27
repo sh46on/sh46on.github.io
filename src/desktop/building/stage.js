@@ -14,10 +14,11 @@ import { DEPTH, ROOM, bays } from './world.js'
 const near = (id, before, after, fade = 0.12) => [marks[id][0] - before - fade, marks[id][0] - before, marks[id][1] + after, marks[id][1] + after + fade]
 const seen = {
   home: [-2, -1, 0.1, 0.34],
-  steps: near('job0', 0.62, 0.3), job0: near('job0', 0.62, 0.6), job1: near('job1', 0.6, 0.6), job2: near('job2', 0.6, 0.6), job3: near('job3', 0.6, 0.16, 0.2),
+  steps: near('job0', 0.62, 0.3), job0: near('job0', 0.62, 0.38, 0.18), job1: near('job1', 0.5, 0.38, 0.18), job2: near('job2', 0.5, 0.38, 0.18), job3: near('job3', 0.5, 0.16, 0.2),
   skills: near('skills', 0.34, 0.24, 0.2), habits: near('skills', 0.34, 0.24, 0.2),
   work: near('work', 0.42, 0.34, 0.16), earlier: near('earlier', 0.6, 0.2, 0.2),
-  about: near('about', 0.4, 0.6, 0.15), papers: near('papers', 0.6, 0.3, 0.25),
+  // these two share a stretch of the wall, so the first is gone before the second comes
+  about: near('about', 0.4, 0.04, 0.22), papers: near('papers', 0.1, 0.3, 0.22),
   system: near('system', 0.06, 0, 0.16), contact: near('contact', 0.14, 9, 0.24),
 }
 

@@ -22,7 +22,7 @@ export function Journey() {
                 <h3 className="tl__role">{e.role}</h3>
                 <p className="tl__org">{e.org} <span>· {e.place}</span></p>
                 <ul className="points">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                {e.current && <span className="tl__ghost" aria-hidden="true">NOW</span>}
+                {e.current && <span className="tl__ghost" aria-hidden="true" data-word="NOW" />}
               </li>
             ))}
           </ol>
@@ -83,7 +83,7 @@ export function Earlier() {
               <div className="row__body" id={`row-${i}`} inert={open !== i}>
                 <div>
                   <p>{p.desc}</p>
-                  {p.repo && <a className="textlink" href={p.repo} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on GitHub`}>View on GitHub ↗</a>}
+                  {p.repo && <a className="textlink" href={p.repo} target="_blank" rel="noopener noreferrer" aria-label={`View on GitHub: ${p.name}`}>View on GitHub ↗</a>}
                 </div>
               </div>
             </li>
